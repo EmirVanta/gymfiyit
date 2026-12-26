@@ -143,8 +143,10 @@ const TYPE={
  H:{n:'Geçiş',t:'Geceye geçiş',h:null,s:'Gündüz boş. Antrenmandan sonra vardiyadan önce uyumaya vakit kalsın.'},
  N:{n:'',t:'',h:null,s:''}};
 const DEF={anchors:[],prep:true,days:{},times:{S:'17:30',A:'12:00',G:'17:30',T:'11:00',H:'16:00',N:'12:00'}};
-const sch=()=>({...DEF,...S.schedule,times:{...DEF.times,...S.schedule?.times}});
-const cyc=p=>'AAAAATTSSSSSTT'+(p?'H':'')+'GGGGG';
+// Eskiden elle girilen "Geçiş" (H), o gece işe başlanan gündü: artık Gece
+const sch=()=>({...DEF,...S.schedule,days:Object.fromEntries(Object.entries(S.schedule?.days||{}).map(([k,v])=>[k,v==='H'?'G':v])),times:{...DEF.times,...S.schedule?.times}});
+// Gece, başladığı akşamın gününe yazılır: 10 Ocak "Gece" = 11 Ocak 00:00-09:00. Son geceden 09:00'da çıkılan gün tatildir.
+const cyc=p=>'AAAAATTSSSSST'+(p?'T':'')+'GGGGGT';
 // profile.v: vardiyalı çalışıyor mu. Hiç sorulmadıysa girilmiş bir düzen varsa evet sayılır
 const girili=()=>!!(S.schedule?.anchors?.length||Object.keys(S.schedule?.days||{}).length);
 const vard=()=>S.profile.v??girili();
@@ -155,6 +157,9 @@ function shift(k,s=sch()){
  const a=[...s.anchors].sort().filter(x=>x<=k).pop();if(!a)return'N';
  const c=cyc(s.prep);return c[(dn(k)-dn(a))%c.length];
 }
+// Günün iş saatleri takvimdeki addan ayrıdır: G = 09:00'da geceden çıkılan gün, H = ilk gece işe gidilecek gün. Antrenman ve öğün saatleri buna göre gelir.
+function phys(k,s=sch()){const c=shift(k,s);return'GTN'.includes(c)&&shift(add(k,-1),s)==='G'?'G':c==='G'?'H':c}
+const AD={S:'Sabah vardiyası',A:'Akşam vardiyası',G:'Geceden çıktığın gün',T:'Tatil',H:'İlk gece vardiyası günü',N:''};
 const mins=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+m};
 function clash(c,t,nextG){const a=mins(t),b=a+75,h=TYPE[c].h;return!!(h&&a<h[1]*60&&b>h[0]*60)||(nextG&&b>1440)}
 
@@ -210,12 +215,12 @@ const MEAL={
 const PREG=['Gece işinden önce','23:00',.1];
 const mealTime=(s,c,i)=>s.meals?.[c]?.[i]||(MEAL[c][i]||PREG)[1];
 function slots(k,s=sch()){ // sıra numarası kayıtlarda saklanır, saat değişse de aynı kalır
- const c=shift(k,s),l=MEAL[c].map(([n,,w],i)=>({i,n,w,t:mealTime(s,c,i)}));
- if(c!=='G'&&c!=='A'&&shift(add(k,1),s)==='G'||c==='G'&&shift(add(k,1),s)==='G')l.push({i:l.length,n:PREG[0],w:PREG[2],t:s.meals?.P?.[0]||PREG[1]});
+ const c=phys(k,s),l=MEAL[c].map(([n,,w],i)=>({i,n,w,t:mealTime(s,c,i)}));
+ if(shift(k,s)==='G')l.push({i:l.length,n:PREG[0],w:PREG[2],t:s.meals?.P?.[0]||PREG[1]});
  const sum=l.reduce((a,x)=>a+x.w,0);l.forEach(x=>x.w/=sum);return l}
 // Gece vardiyası dışında beslenme günü 04:00'te döner: akşam vardiyasından sonra yenen, biten güne yazılır.
 const order=(t,c)=>mins(t)+(c!=='G'&&mins(t)<240?1440:0);
-function foodDay(){const k=key();return new Date().getHours()<4&&shift(k)!=='G'?add(k,-1):k}
+function foodDay(){const k=key();return new Date().getHours()<4&&phys(k)!=='G'?add(k,-1):k}
 const ACTV=[[1.2,'Çoğunlukla oturuyorum, spor yok denecek kadar az'],[1.375,'Haftada 1-3 gün spor ya da hafif hareketli iş'],[1.55,'Haftada 3-5 gün spor ya da ayakta iş'],[1.725,'Haftada 6-7 gün spor ya da ağır bedensel iş']];
 const TEMPO=[[-500,'Kilo ver'],[-300,'Yavaş kilo ver'],[0,'Kilomu koru'],[250,'Yavaş kilo al'],[400,'Kilo al']];
 function need(){ // Mifflin-St Jeor
@@ -923,14 +928,14 @@ function ideas(k,c,x,g,s){
 const qty=({x,q})=>{const g=kgf(Math.round(x.g*q))+' g';return/^(\d|yarım)/.test(x.u)?q===1?`${x.u}, ${g}`:g:`${kgf(q)} ${x.u}, ${g}`};
 let shown=[];
 function suggest(){
- const k=fa.day,s=sch(),c=shift(k,s),n=need(),sl=slots(k,s),x=sl.find(y=>y.i===fa.slot)||sl.at(-1),g=goals(k,c,sl,n)[x.i],all=ideas(k,c,x,g,s),tr=train(c,x,s),over=n&&tot(k).kcal>=n.kcal,off=all.length?fa.off%all.length:0;
+ const k=fa.day,s=sch(),c=phys(k,s),n=need(),sl=slots(k,s),x=sl.find(y=>y.i===fa.slot)||sl.at(-1),g=goals(k,c,sl,n)[x.i],all=ideas(k,c,x,g,s),tr=train(c,x,s),over=n&&tot(k).kcal>=n.kcal,off=all.length?fa.off%all.length:0;
  shown=all.slice(off,off+3);
- return head(esc(x.n),`${esc(x.t)}${vt(c)}`,'<button class="round" data-a="addno" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>')+SH+`<section><p>${kind(c,x.i)[1]}${tr==='pre'?` <b>${esc(s.times[c])} antrenmanından önce olduğu için az yağlı olanlar öne alındı.</b>`:tr==='post'?' <b>Antrenmandan sonraki öğünün, proteini atlama.</b>':''}</p><p class="soft sm" style="margin-top:8px">${over?'Bugünkü hedefini doldurdun. Açsan küçük bir porsiyon yeter.':n?`Bu öğün için yaklaşık ${kc(Math.round(g.k/50)*50)} kcal ve ${kc(g.p)} g protein.`:'Porsiyonlar günde 2.000 kcal’ye göre. Beslenme’de günlük ihtiyacını hesaplarsan sana göre ayarlanır.'}</p></section>
+ return head(esc(x.n),`${esc(x.t)}${vt(shift(k,s))}`,'<button class="round" data-a="addno" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>')+SH+`<section><p>${kind(c,x.i)[1]}${tr==='pre'?` <b>${esc(s.times[c])} antrenmanından önce olduğu için az yağlı olanlar öne alındı.</b>`:tr==='post'?' <b>Antrenmandan sonraki öğünün, proteini atlama.</b>':''}</p><p class="soft sm" style="margin-top:8px">${over?'Bugünkü hedefini doldurdun. Açsan küçük bir porsiyon yeter.':n?`Bu öğün için yaklaşık ${kc(Math.round(g.k/50)*50)} kcal ve ${kc(g.p)} g protein.`:'Porsiyonlar günde 2.000 kcal’ye göre. Beslenme’de günlük ihtiyacını hesaplarsan sana göre ayarlanır.'}</p></section>
  ${shown.map((b,j)=>`<section><h2 style="margin-bottom:4px">${esc(b.n)}</h2><p class="soft sm">${kc(b.k)} kcal, ${kc(b.p)} g protein</p><div style="margin-top:6px">${b.it.map(y=>`<div class="item"><div class="x"><b>${esc(y.x.n)}</b><p class="soft sm">${qty(y)}</p></div><button class="link sm" data-a="nope" data-n="${esc(y.x.n)}" aria-label="${esc(y.x.n)} bir daha önerilmesin">Yemem</button></div>`).join('')}</div><button class="main wide" style="margin-top:8px" data-a="eat" data-i="${j}">Bunu yedim, ekle</button></section>`).join('')||'<section><p>Yemediklerini çıkarınca bu öğün için öneri kalmadı. Aşağıdan birini geri açabilirsin.</p></section>'}
  <section>${all.length>3?'<button class="wide" data-a="sugmore">Başka öneriler</button>':''}<button class="wide" style="margin-top:8px" data-a="suglist">Listeden kendin seç</button></section>
  <section><h2>Yemediklerin</h2><p class="soft sm">Dokunduğun grup önerilmez. Alerjin varsa paketin ya da yemeğin içindekileri yine de kontrol et.</p><div class="pick" style="margin-bottom:0">${Object.entries(NOT).map(([v,[t]])=>`<button data-a="nope" data-n="${v}" aria-pressed="${noList().includes(v)}">${t}</button>`).join('')}${noList().filter(v=>!NOT[v]).map(v=>`<button data-a="nope" data-n="${esc(v)}" aria-pressed="true">${esc(v)}</button>`).join('')}</div></section>`+END}
 function nextMeal(){ // Bugün ekranı: sıradaki boş öğün
- const k=foodDay(),s=sch(),c=shift(k,s),sl=slots(k,s),g=goals(k,c,sl,need()),d=new Date(),m=d.getHours()*60+d.getMinutes()+(k===key()?0:1440);
+ const k=foodDay(),s=sch(),c=phys(k,s),sl=slots(k,s),g=goals(k,c,sl,need()),d=new Date(),m=d.getHours()*60+d.getMinutes()+(k===key()?0:1440);
  const x=[...sl].sort((a,b)=>order(a.t,c)-order(b.t,c)).find(y=>order(y.t,c)>=m-60&&!g[y.i].full);if(!x)return'';
  return`<section><div class="row" style="flex-wrap:nowrap"><div class="x"><h2 style="margin:0 0 2px">Ne yesem?</h2><p class="soft sm">Sıradaki öğün ${esc(x.t)}, ${esc(low(x.n))}</p></div><button class="add" data-a="sug" data-i="${x.i}" data-k="${k}">Tavsiye al</button></div></section>`}
 function adder(){
@@ -1063,22 +1068,22 @@ const spark=v=>{if(v.length<2)return'';const lo=Math.min(...v),sp=Math.max(...v)
 const dur=m=>[m>=60&&Math.floor(m/60)+' sa',m%60&&m%60+' dk'].filter(Boolean).join(' ')||'1 dk';
 const f=(id,def='')=>esc(F[id]??def);
 function hero(){
- const s=sch(),c=shift(today,s),t=TYPE[c],nx=shift(add(today,1),s),tm=s.times[c],now=new Date(),nowM=now.getHours()*60+now.getMinutes();
- const g=gok(now),rg=v=>`rgb(${v.map(q=>Math.round(q*255))})`,h=t.h,last=c==='G'&&nx!=='G',hh=n=>String(n%24).padStart(2,'0')+':00';
- const text=c==='N'&&nx!=='N'&&nx!=='G'?`Yarın ${TYPE[nx].t.toLocaleLowerCase('tr')} başlıyor.`:last?'Son gece vardiyası. 09:00’dan sonrası tatilin, önce uyu.':t.s;
+ const s=sch(),ad=shift(today,s),c=phys(today,s),t=TYPE[c],nx=shift(add(today,1),s),gece=ad==='G',tm=s.times[c],now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ const g=gok(now),rg=v=>`rgb(${v.map(q=>Math.round(q*255))})`,h=t.h,last=c==='G'&&!gece,hh=n=>String(n%24).padStart(2,'0')+':00';
+ const text=c==='N'&&nx!=='N'?`Yarın ${TYPE[nx].t.toLocaleLowerCase('tr')} başlıyor.`:last?'Son geceden 09:00’da çıkıyorsun, sonrası izinli. Önce uyku, antrenman uyandıktan sonra.':t.s;
  // günün 24 saati bir yay: iş bandı, antrenman ve parlayan nokta olarak şu an
  const P=(m,R=150)=>{const a=Math.PI*(1-m/1440);return[(180+R*Math.cos(a)).toFixed(1),(172-R*Math.sin(a)).toFixed(1)]},arc=(x,y)=>`M${P(x).join(' ')}A150 150 0 0 1 ${P(y).join(' ')}`;
  const st=mins(tm),[tx,ty]=P(Math.min(1440,st+37)),[sx,sy]=P(nowM);
  const sub=(m)=>{const[x,y]=P(m,118);return`<text x="${x}" y="${+y+4}" text-anchor="middle">${String(m/60).padStart(2,'0')}</text>`};
- const left=h&&nowM<h[0]*60?`İş başına ${dur(h[0]*60-nowM)}`:h&&nowM<h[1]*60?`Paydosa ${dur(h[1]*60-nowM)}`:nx==='G'?`İş başına ${dur(1440-nowM)}`:'';
- return`<header class="top hero" style="--g1:${rg(g.c[0])};--g2:${rg(g.c[1])};--g3:${rg(g.c[2])}"><div class="in"><p>${esc(say(today))}</p><h1>${t.t||(nowM<300?'İyi geceler':nowM<660?'Günaydın':nowM<1080?'İyi günler':nowM<1380?'İyi akşamlar':'İyi geceler')}</h1><p>${text}${nx==='G'?' <b>Bu gece 00:00’da iş başı.</b>':''}</p>
+ const left=h&&nowM<h[0]*60?`İş başına ${dur(h[0]*60-nowM)}`:h&&nowM<h[1]*60?`Paydosa ${dur(h[1]*60-nowM)}`:gece?`İş başına ${dur(1440-nowM)}`:'';
+ return`<header class="top hero" style="--g1:${rg(g.c[0])};--g2:${rg(g.c[1])};--g3:${rg(g.c[2])}"><div class="in"><p>${esc(say(today))}</p><h1>${TYPE[ad].t||(nowM<300?'İyi geceler':nowM<660?'Günaydın':nowM<1080?'İyi günler':nowM<1380?'İyi akşamlar':'İyi geceler')}</h1><p>${text}${gece?' <b>Bu gece 00:00’da iş başı.</b>':''}</p>
  <div class="sky"><svg viewBox="0 0 360 184" role="img" aria-label="${h?`İş ${hh(h[0])} ile ${hh(h[1])} arası. `:''}Antrenman ${esc(tm)}">
  <path d="${arc(0,1440)}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>${h?`<path d="${arc(h[0]*60,h[1]*60)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="16" stroke-linecap="round"/>`:''}
  ${[360,720,1080].map(sub).join('')}
  <g transform="translate(${sx} ${sy})"><circle class="nab" r="17" fill="#ffb27c" opacity=".45"/><circle r="9" fill="var(--hot)" stroke="#fff" stroke-width="3"/></g>
  <g transform="translate(${tx} ${ty})"><circle r="17" fill="#fff"/><path d="M-10-2h2v4h-2zM-7-6h3V6h-3zM-4-1.5h8v3h-8zM4-6h3V6H4zM8-2h2v4H8z" fill="#17181c"/></g></svg>
  <button data-a="times" aria-label="Antrenman saati ${esc(tm)}, değiştir">Antrenman<span class="num">${esc(tm)}</span></button></div>
- <div class="chips">${h?`<span>İş ${hh(h[0])}–${hh(h[1])}</span>`:''}${left?`<span>${left}</span>`:''}${clash(c,tm,nx==='G')?'<span>Antrenman saati işle çakışıyor</span>':''}</div></div></header>`}
+ <div class="chips">${h?`<span>İş ${hh(h[0])}–${hh(h[1])}</span>`:''}${left?`<span>${left}</span>`:''}${clash(c,tm,gece)?'<span>Antrenman saati işle çakışıyor</span>':''}</div></div></header>`}
 function cell(k,s,a){const c=shift(k,s);return`<button class="day${k===today?' now':''}${k===sel&&a==='day'?' sel':''}${S.antrenman.some(w=>w.date===k)?' dn':''}" data-c="${c}" data-a="${a}" data-k="${k}" aria-label="${esc(say(k))}${vt(c)}"${c==='N'?' style="justify-content:center"':''}><b>${+k.slice(8)}</b>${TYPE[c].n}</button>`}
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const count=()=>S.olcum.length+S.antrenman.length+S.ogun.length;
@@ -1102,18 +1107,18 @@ bugun(){
  ${sor()}${nextMeal()}${girili()&&vard()?`<section><h2>Önümüzdeki 7 gün</h2><div class="week">${wk.map(k=>`<div class="dow">${say(k,{weekday:'short'})}</div>`).join('')}${wk.map(k=>cell(k,s,'peek')).join('')}</div></section>`:''}${nag()}`+END},
 beslenme(){
  if(fa)return adder();
- const cur=foodDay(),k=fday&&fday<cur?fday:cur,s=sch(),c=shift(k,s),n=need(),t=tot(k),left=n&&n.kcal-t.kcal,sl=slots(k,s),lastI=sl.length-1,os=S.ogun.filter(o=>o.date===k).sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const cur=foodDay(),k=fday&&fday<cur?fday:cur,s=sch(),ad=shift(k,s),c=phys(k,s),n=need(),t=tot(k),left=n&&n.kcal-t.kcal,sl=slots(k,s),lastI=sl.length-1,os=S.ogun.filter(o=>o.date===k).sort((a,b)=>(a.ts||0)-(b.ts||0));
  const rows=[...sl.map(x=>({...x,o:order(x.t,c)})),{tr:1,t:s.times[c],o:order(s.times[c],c)}].sort((a,b)=>a.o-b.o);
  const gs=goals(k,c,sl,n),week=Array.from({length:7},(_,i)=>add(cur,i-6)),wt=week.map(tot),full=wt.slice(0,6).filter(x=>x.n);
  const mac=(v,g,l,m)=>`<div><div class="num">${kc(v)}<span class="soft" style="font-size:17px">${n?' / '+kc(g):''} g</span></div><p class="soft sm">${l}</p>${n?`<div class="meter" style="--m:${m}"><i style="width:${Math.min(100,g?v/g*100:0)}%"></i></div>`:''}</div>`;
- return head('Beslenme',`${esc(say(k))}${vt(c)}`,`<button class="round" data-a="fd" data-n="-1" aria-label="Önceki gün">${chev(-1)}</button><button class="round" data-a="fd" data-n="1" aria-label="Sonraki gün"${k===cur?' disabled':''}>${chev(1)}</button>`)+SH+`<section>${n?`<div class="ring" role="img" aria-label="${kc(Math.abs(left))} ${left>=0?'kcal kaldı':'kcal hedefin üstünde'}, ${kc(t.kcal)} / ${kc(n.kcal)}">${ringSvg(t.kcal/n.kcal,200,18)}<div><span class="num">${kc(Math.abs(left))}</span><span>${left>=0?'kcal kaldı':'kcal fazla'}</span><span class="soft sm">${kc(t.kcal)} / ${kc(n.kcal)}</span></div></div>`:`<div class="num" style="font-size:52px">${kc(t.kcal)}</div><p style="margin-bottom:16px">kcal yedin</p>`}<div class="figs" style="margin:0">${mac(t.p,n?.p,'protein','var(--hot)')}${mac(t.c,n?.c,'karbonhidrat','var(--S)')}${mac(t.f,n?.f,'yağ','light-dark(#6455ae,#9a8be6)')}</div>${k===cur&&k!==key()?'<p class="soft sm" style="margin-top:14px">Saat 04:00’a kadar yediklerin bu güne yazılır.</p>':''}</section>
+ return head('Beslenme',`${esc(say(k))}${vt(ad)}`,`<button class="round" data-a="fd" data-n="-1" aria-label="Önceki gün">${chev(-1)}</button><button class="round" data-a="fd" data-n="1" aria-label="Sonraki gün"${k===cur?' disabled':''}>${chev(1)}</button>`)+SH+`<section>${n?`<div class="ring" role="img" aria-label="${kc(Math.abs(left))} ${left>=0?'kcal kaldı':'kcal hedefin üstünde'}, ${kc(t.kcal)} / ${kc(n.kcal)}">${ringSvg(t.kcal/n.kcal,200,18)}<div><span class="num">${kc(Math.abs(left))}</span><span>${left>=0?'kcal kaldı':'kcal fazla'}</span><span class="soft sm">${kc(t.kcal)} / ${kc(n.kcal)}</span></div></div>`:`<div class="num" style="font-size:52px">${kc(t.kcal)}</div><p style="margin-bottom:16px">kcal yedin</p>`}<div class="figs" style="margin:0">${mac(t.p,n?.p,'protein','var(--hot)')}${mac(t.c,n?.c,'karbonhidrat','var(--S)')}${mac(t.f,n?.f,'yağ','light-dark(#6455ae,#9a8be6)')}</div>${k===cur&&k!==key()?'<p class="soft sm" style="margin-top:14px">Saat 04:00’a kadar yediklerin bu güne yazılır.</p>':''}</section>
  ${n?'':calc()}
- <section><h2>Öğünler</h2>${rows.map(x=>{if(x.tr)return`<div class="slot tr row" data-c="${c}"><span class="num">${esc(x.t)}</span><b class="x">Antrenman</b></div>`;
+ <section><h2>Öğünler</h2>${rows.map(x=>{if(x.tr)return`<div class="slot tr row" data-c="${ad}"><span class="num">${esc(x.t)}</span><b class="x">Antrenman</b></div>`;
   const m=os.filter(o=>Math.min(o.slot||0,lastI)===x.i),e=m.reduce((a,o)=>a+o.kcal,0);
   return`<div class="slot"><div class="row" style="flex-wrap:nowrap"><span class="num">${esc(x.t)}</span><div class="x"><h3>${x.n}</h3><p class="soft sm">${e?kc(e)+' kcal':n?'yaklaşık '+kc(Math.round(gs[x.i].k/50)*50)+' kcal':''}</p></div><button class="add" data-a="add" data-i="${x.i}" data-k="${k}" aria-label="${x.n} için yemek ekle">Ekle</button></div>${k===cur&&!m.length?`<button class="tip sm" data-a="sug" data-i="${x.i}" data-k="${k}" aria-label="${x.n} için tavsiye al">Tavsiye al</button>`:''}${m.map(o=>`<div class="item"><div class="x"><b>${esc(o.name)}</b><p class="soft sm">${line(o)}</p></div><button class="link del sm" data-a="delo" data-id="${esc(o.id)}" aria-label="${esc(o.name)} sil">Sil</button></div>`).join('')}</div>`}).join('')}</section>
  <section><h2>Son 7 gün</h2><div class="week">${week.map(d=>`<div class="dow">${say(d,{weekday:'short'})}</div>`).join('')}${week.map((d,i)=>`<button class="day${d===k?' now':''}" data-c="${shift(d,s)}" data-a="fday" data-k="${d}" aria-label="${esc(say(d))}, ${wt[i].n?kc(wt[i].kcal)+' kcal':'kayıt yok'}"><b>${+d.slice(8)}</b>${wt[i].n?kc(wt[i].kcal):'–'}</button>`).join('')}</div><p class="soft sm" style="margin-top:12px">${full.length?`Kayıt girdiğin önceki günlerin ortalaması ${kc(full.reduce((a,x)=>a+x.kcal,0)/full.length)} kcal.`:'Kayıt girdikçe günlük ortalaman burada çıkar.'}</p></section>
  ${n?kEdit?calc():`<section><h2>Günlük hedefin ${kc(n.kcal)} kcal</h2><p class="soft">Hiç hareket etmeden yaktığın yaklaşık ${kc(n.bmr)}, hareketinle birlikte ${kc(n.tdee)} kcal. ${S.profile.k.kcal?'Hedefi kendin yazdın.':'Hedef, amacına göre hesaplandı ve yeni tartında kendiliğinden güncellenir.'}${n.floor?' Çok düşmesin diye alt sınırda tutuldu.':''}</p><p class="soft sm" style="margin-top:8px">Bu bir tahmin. 2-3 hafta tartını izle, kilon beklediğin gibi gitmiyorsa hedefi 100-200 kcal değiştir. Hastalığın ya da düzenli ilacın varsa hedefi hekiminle belirle.</p><button style="margin-top:14px" data-a="calc">Hesabı değiştir</button></section>`:''}
- <section><h2>Öğün saatleri</h2><p class="soft" style="margin-bottom:14px">${c==='N'?'Başlangıç önerisi. Kendi gününe göre değiştir.':TYPE[c].t+' için başlangıç önerisi. Uykuna ve molana göre değiştir.'}</p><div class="two">${sl.map(x=>`<label>${x.n}<input type="time" id="o-${x.i>=MEAL[c].length?'P-0':c+'-'+x.i}" value="${esc(x.t)}"></label>`).join('')}</div></section>`+END},
+ <section><h2>Öğün saatleri</h2><p class="soft" style="margin-bottom:14px">${c==='N'?'Başlangıç önerisi. Kendi gününe göre değiştir.':AD[c]+' için başlangıç önerisi. Uykuna ve molana göre değiştir.'}</p><div class="two">${sl.map(x=>`<label>${x.n}<input type="time" id="o-${x.i>=MEAL[c].length?'P-0':c+'-'+x.i}" value="${esc(x.t)}"></label>`).join('')}</div></section>`+END},
 antrenman(){
  if(active())return session();if(ed)return editor();
  const p=days(),n=nextDay(),w=work();
@@ -1137,12 +1142,12 @@ takvim(){
  const nite=n=>g?`${say(add(g,n-1),{day:'numeric',month:'long',weekday:'long'})} gününü ${say(add(g,n),{day:'numeric',month:'long',weekday:'long'})} gününe bağlayan gece`:'';
  return head(say(first,{month:'long',year:'numeric'}),V?'Vardiya takvimin':'Antrenman takvimin',`<button class="round" data-a="mon" data-n="-1" aria-label="Önceki ay">${chev(-1)}</button><button class="round" data-a="mon" data-n="1" aria-label="Sonraki ay">${chev(1)}</button>`)+SH+`<section>
  <div class="week">${['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(d=>`<div class="dow">${d}</div>`).join('')}${'<span></span>'.repeat(off)}${Array.from({length:len},(_,i)=>cell(add(first,i),s,'day')).join('')}</div>
- <p class="soft sm" style="margin-top:12px">${!V?'Nokta, o gün antrenman yaptığını gösterir.':a.length?'Değiştirmek için güne dokun. Nokta, o gün antrenman yaptığını gösterir.':'<b>Önce düzenini başlat:</b> akşam vardiyanın ilk gününe dokun, sonra “Akşam bloğu bu gün başlıyor” düğmesine bas. Kalan günler 5 akşam, 2 tatil, 5 sabah, 2 tatil, 5 gece olarak dolar.'}</p>
- ${sel&&!V?`<div style="margin-top:18px"><h3>${esc(say(sel))}</h3><p class="soft">${esc(S.antrenman.filter(w=>w.date===sel).map(w=>w.name).join(', '))||'Bu gün antrenman kaydı yok.'}</p></div>`:sel?`<div style="margin-top:18px"><h3>${esc(say(sel))}</h3><div class="pick">${['S','A','G','T','H'].map(x=>`<button data-c="${x}" data-a="setday" data-t="${x}" aria-pressed="${x===c}">${TYPE[x].n}</button>`).join('')}</div>${s.days[sel]?'<button data-a="setday" data-t="">Düzendeki haline döndür</button> ':''}<button data-a="anchor">Akşam bloğu bu gün başlıyor</button><p class="soft sm" style="margin-top:8px">“Akşam bloğu” düğmesi, düzeni bu günden sonrası için yeniden sayar. Önceki günler değişmez.</p></div>`:''}</section>
- ${g?`<section><h2>Gece bloğu ne zaman başlıyor?</h2><p class="soft">Düzen: 5 akşam, 2 tatil, 5 sabah, 2 tatil, 5 gece. İlk gece için doğru olanı seç.</p><button class="opt" data-a="prep" data-p="1" aria-pressed="${!!s.prep}">${esc(nite(15))}, 00:00</button><button class="opt" data-a="prep" data-p="" aria-pressed="${!s.prep}">${esc(nite(14))}, 00:00</button>
+ <p class="soft sm" style="margin-top:12px">${!V?'Nokta, o gün antrenman yaptığını gösterir.':a.length?'Değiştirmek için güne dokun. Nokta, o gün antrenman yaptığını gösterir.':'<b>Önce düzenini başlat:</b> akşam vardiyanın ilk gününe dokun, sonra “Akşam bloğu bu gün başlıyor” düğmesine bas. Kalan günler 5 akşam, 2 tatil, 5 sabah, 2 tatil, 5 gece, 1 tatil olarak dolar.'}</p>
+ ${sel&&!V?`<div style="margin-top:18px"><h3>${esc(say(sel))}</h3><p class="soft">${esc(S.antrenman.filter(w=>w.date===sel).map(w=>w.name).join(', '))||'Bu gün antrenman kaydı yok.'}</p></div>`:sel?`<div style="margin-top:18px"><h3>${esc(say(sel))}</h3><div class="pick">${['S','A','G','T'].map(x=>`<button data-c="${x}" data-a="setday" data-t="${x}" aria-pressed="${x===c}">${TYPE[x].n}</button>`).join('')}</div>${s.days[sel]?'<button data-a="setday" data-t="">Düzendeki haline döndür</button> ':''}<button data-a="anchor">Akşam bloğu bu gün başlıyor</button><p class="soft sm" style="margin-top:8px">“Akşam bloğu” düğmesi, düzeni bu günden sonrası için yeniden sayar. Önceki günler değişmez. Gece vardiyası işe gittiğin akşamın gününe yazılır, 09:00’da çıktığın gün ertesi gündür.</p></div>`:''}</section>
+ ${g?`<section><h2>Gece bloğu ne zaman başlıyor?</h2><p class="soft">Düzen: 5 akşam, 2 tatil, 5 sabah, 2 tatil, 5 gece, 1 tatil. İlk gece için doğru olanı seç.</p><button class="opt" data-a="prep" data-p="1" aria-pressed="${!!s.prep}">${esc(nite(15))}, 00:00</button><button class="opt" data-a="prep" data-p="" aria-pressed="${!s.prep}">${esc(nite(14))}, 00:00</button>
  ${a.length>1?`<h3 style="margin-top:20px">Akşam bloğu başlangıçları</h3>${a.map(x=>`<div class="item"><span class="x">${esc(say(x,{day:'numeric',month:'long',year:'numeric'}))}</span><button class="link del sm" data-a="unanchor" data-k="${x}">Sil</button></div>`).join('')}`:''}</section>`:''}
  <section><div class="row" style="flex-wrap:nowrap"><div class="x"><h3 id="v-ad">Vardiyalı çalışıyorum</h3><p class="soft sm">${V?'Saatler o günkü vardiyana göre geliyor.':'Açarsan saatler vardiyana göre gelir.'}</p></div><button class="anahtar" role="switch" aria-checked="${V}" aria-labelledby="v-ad" data-a="vard" data-v="${V?'':1}"></button></div></section>
- <section id="saatler"><h2>${V?'Antrenman saatleri':'Antrenman saati'}</h2><p class="soft" style="margin-bottom:14px">${V?'Bunlar başlangıç önerisi. Uykuna ve salonun saatlerine göre değiştir.':'Başlangıç önerisi, kendine göre değiştir.'}</p><div class="two">${(V?['S','A','G','T','H']:['N']).map(x=>`<label>${TYPE[x].t||'Her gün'}<input type="time" id="t-${x}" value="${esc(s.times[x])}"></label>`).join('')}</div>${(V?['S','A','G','T','H']:[]).filter(x=>clash(x,s.times[x],x==='G'||x==='H')).map(x=>`<p class="err">${TYPE[x].t} için seçtiğin saat işle çakışıyor.</p>`).join('')}</section>`+END}};
+ <section id="saatler"><h2>${V?'Antrenman saatleri':'Antrenman saati'}</h2><p class="soft" style="margin-bottom:14px">${V?'Bunlar başlangıç önerisi. Uykuna ve salonun saatlerine göre değiştir.':'Başlangıç önerisi, kendine göre değiştir.'}</p><div class="two">${(V?['S','A','G','T','H']:['N']).map(x=>`<label>${AD[x]||'Her gün'}<input type="time" id="t-${x}" value="${esc(s.times[x])}"></label>`).join('')}</div>${(V?['S','A','G','T','H']:[]).filter(x=>clash(x,s.times[x],x==='G'||x==='H')).map(x=>`<p class="err">${AD[x]} için seçtiğin saat işle çakışıyor.</p>`).join('')}</section>`+END}};
 const tick='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5 9-12"/></svg>';
 const prog=()=>{const a=D.ex.flatMap(e=>e.sets),d=a.filter(x=>x.done).length;return{t:`${d} / ${a.length} set tamam`,w:a.length?d/a.length*100:0}};
 function session(){const g=prog();return head(esc(D.name),`<span id="pr-t">${g.t}</span>`,'',`<div class="meter"><i id="pr-w" style="width:${g.w}%"></i></div>`)+SH+`<section><p class="soft" style="margin-bottom:12px">Yaptığın seti işaretle, yalnızca işaretli setler kaydedilir.</p><label>Tarih<input id="s-date" type="date" max="${today}" value="${esc(D.date)}"></label></section>
@@ -1229,7 +1234,7 @@ const ACT={
  times(){show('takvim');$('saatler').scrollIntoView()},
  restore(){show('gelisim');$('yedek').scrollIntoView()},
  add:b=>openAdd(b.dataset.k,+b.dataset.i),
- food1(){const ok=need();show('beslenme');if(!ok)return;const d=foodDay(),c=shift(d),now=new Date(),h=now.getHours()*60+now.getMinutes(),m=d===key()?h:h+1440;openAdd(d,slots(d).reduce((a,x)=>Math.abs(order(x.t,c)-m)<Math.abs(order(a.t,c)-m)?x:a).i);fy=0},
+ food1(){const ok=need();show('beslenme');if(!ok)return;const d=foodDay(),c=phys(d),now=new Date(),h=now.getHours()*60+now.getMinutes(),m=d===key()?h:h+1440;openAdd(d,slots(d).reduce((a,x)=>Math.abs(order(x.t,c)-m)<Math.abs(order(a.t,c)-m)?x:a).i);fy=0},
  sug(b){openAdd(b.dataset.k,+b.dataset.i);fa.sug=true;fa.off=0;render()},sugmore(){fa.off+=3;render();scrollTo(0,0)},suglist(){fa.sug=false;render();scrollTo(0,0)},
  async nope(b){const n=b.dataset.n,old=noList(),on=old.includes(n),put=l=>save('/profile',{...S.profile,no:l},'');fa.off=0;if(await put(on?old.filter(x=>x!==n):[...old,n]))toast(on?'Yeniden önerilecek':`${NOT[n]?.[0]||n} artık önerilmeyecek`,()=>put(old))},
  async eat(b){if(!ready())return toast('Kayıtların henüz yüklenmedi, birazdan tekrar dene.');b.disabled=true;const m=shown[b.dataset.i],ts=Date.now(),docs=Object.fromEntries(m.it.map(({x,q},j)=>{const g=Math.round(x.g*q),o={id:uid(),date:fa.day,slot:fa.slot,ts:ts+j,name:x.n,g,...by(x,g)};return['/lists/ogun/'+o.id,o]}));
