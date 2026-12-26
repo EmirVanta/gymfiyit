@@ -34,6 +34,6 @@ Gramı `0` olan satırlar fast food ürünleridir. Değerler 100 gram için değ
 
 Menüler, aynı ülkenin orta boy patatesi ve 400 ml kola ile toplandı.
 
-## Şehir fotoğrafları
+## Piksel salon
 
-`sehir/` içindeki fotoğraflar Wikimedia Commons'tan alınıp kırpıldı ve küçültüldü. Her birinin sahibi ve lisansı `index.html` içindeki `SEHIR` listesinde ve uygulamada Gelişim sekmesinin sonunda yazar. CC BY-SA fotoğrafların kırpılmış halleri de aynı lisansla paylaşılır.
+Bugün ekranındaki spor salonunun resim dosyası yoktur, `index.html` içindeki `salon` bölümü her şeyi tuvale çizer. Karakterler `KISI`, saçlar `SAC`, hareketler `HAR`, aletlerin yerleri `IST`, konuşma balonları `SOZ` listesindedir. Turuncu tişörtlü karakter kullanıcının kendisidir ve kayıtlı antrenman sayısı arttıkça kaslanır.
