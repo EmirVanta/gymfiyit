@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gymfit-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "IZINLI_ADRES": "https://caferemiryilmaz.github.io",
+    "GUNLUK_SINIR": "30",
+    "MODEL": "claude-opus-5-6"
+  },
+  "durable_objects": { "bindings": [{ "name": "SAYAC", "class_name": "Sayac" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sayac"] }]
+}

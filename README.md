@@ -2,11 +2,12 @@
 
 Vardiyalı çalışanlar için spor takip uygulaması. Kurulum ya da derleme gerekmez: dosyalar olduğu gibi yayınlanır.
 
-Kayıtlar yalnızca uygulamanın açıldığı cihazda (IndexedDB) durur, bu depoya veya bir sunucuya gitmez. Yedek alma ve yükleme Gelişim sekmesindedir.
+Kayıtlar yalnızca uygulamanın açıldığı cihazda (IndexedDB) durur, bu depoya veya bir sunucuya gitmez. Tek istisna: isteğe bağlı yapay zeka botu kullanılırsa oraya yazılan yemek metni, kullanıcının kendi sunucusu üzerinden Claude'a gönderilir. Yedek alma ve yükleme Gelişim sekmesindedir.
 
 - `index.html`: uygulamanın tamamı
 - `sw.js`: internetsiz açılış
 - `manifest.webmanifest` ve simgeler: ana ekran görünümü
+- `bot/`: isteğe bağlı yemek botunun sunucusu, kurulumu kendi README'sinde
 - `fonts/`: Barlow yazı tipi (SIL Open Font License)
 
 ## Yayın

@@ -1,0 +1,30 @@
+{
+  "name": "gymfit-bot",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ANTHROPIC_API_KEY": {
+        "description": "platform.claude.com adresinde oluşturduğun API anahtarı (`sk-ant-` ile başlar). Yalnızca burada saklanır."
+      },
+      "BOT_SIFRE": {
+        "description": "Gymfit'te **Bota yaz** ekranının verdiği şifre. Oradan kopyalayıp yapıştır."
+      },
+      "SAYAC": {
+        "description": "Günlük soru sayısını tutar. Olduğu gibi bırak."
+      }
+    }
+  }
+}
