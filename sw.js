@@ -1,6 +1,6 @@
 // Uygulamayı internetsiz açar: önce telefondaki kopya, arka planda yenisi.
 // Dosya eklenince ya da silinince SURUM'u artır.
-const SURUM = 'gymfit-2';
+const SURUM = 'gymfit-3';
 const F = ['barlow-latin-400', 'barlow-latin-ext-400', 'barlow-latin-500', 'barlow-latin-ext-500', 'barlow-latin-600', 'barlow-latin-ext-600',
   'barlow-condensed-latin-600', 'barlow-condensed-latin-ext-600', 'barlow-condensed-latin-700', 'barlow-condensed-latin-ext-700'];
 const DOSYALAR = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...F.map(f => `fonts/${f}-normal.woff2`)];
