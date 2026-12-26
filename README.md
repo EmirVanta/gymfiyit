@@ -13,3 +13,7 @@ Kayıtlar yalnızca uygulamanın açıldığı cihazda (IndexedDB) durur, bu dep
 
 Site `gh-pages` dalından yayınlanır: https://caferemiryilmaz.github.io/gymfiyit/
 Güncellemeleri iki dala birden gönder: `git push origin main main:gh-pages`
+
+## Kalori hesabı
+
+Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesindeki değerler yaklaşıktır.
