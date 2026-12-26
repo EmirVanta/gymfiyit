@@ -22,6 +22,7 @@ Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesi `index.h
 - `t`: Health Canada, "Nutrient Value of Some Common Foods" (Open Government Licence – Canada) ve birkaç satırda USDA Home and Garden Bulletin 72
 - `r`: aynı tablolardaki malzemelerden, tipik bir ev tarifiyle hesaplandı
 - `y`: yaklaşık değer, resmi bir tabloyla doğrulanmadı
+- `e`: paketli ürünün etiketi (Migros ürün sayfası, Aralık 2026), adet gramı yaklaşık
 
 Gramı `0` olan satırlar fast food ürünleridir. Değerler 100 gram için değil, 1 adet (ya da kutu, dilim, menü) içindir. Aralık 2026'da alındı:
 

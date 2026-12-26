@@ -825,6 +825,8 @@ Kurabiye, çikolata parçalı|490|5|65|25|20|2 adet|t
 Donut|403|6.7|45|23.3|60|adet|t
 Bisküvi, sade|440|7|73|13.5|25|4 adet|t
 Bisküvi, kremalı|465|5|70|20|30|3 adet|t
+Cici Bebe bisküvi (Ülker Bebe)|449|5.8|73|14.6|25|5 adet|e
+Cici Bebe bisküvi (Eti Cicibebe)|433|5.9|70.5|13.2|25|5 adet|e
 Yulaflı kurabiye|447|6.7|66.7|16.7|30|2 adet|t
 Kraker|500|8.3|58.3|25|25|8 adet|t
 Çikolata, sütlü|535|7.7|59|29.7|25|parça|t
@@ -892,6 +894,7 @@ Barbekü sosu|170|0.8|40|0.6|20|yemek kaşığı|y
 Nar ekşisi|270|0.3|67|0|10|tatlı kaşığı|y
 Krema, sıvı|327|2|2.7|33.3|15|yemek kaşığı|t`.split('\n').forEach(l=>{if(l[0]==='#')return CATS.push(l.slice(1));const[n,k,p,c,f,g,u,s]=l.split('|');const a=g==='0';/* zincir ürünü: değerler 1 adet için, gramı bilinmiyor */FOOD.push({n,k:+k,p:+p,c:+c,f:+f,g:a?100:+g,a,u,s,q:flat(n).replace(/’/g,'')+(a?' '+flat(n).replace(/[^a-z0-9(]/g,'').replace('(',' '):''),t:CATS.length-1})});
 const SRC={t:'Değerler resmi besin tablosundan.',r:'Değerler tipik bir ev tarifinden hesaplandı. Yağı ve porsiyonu seninkinden farklı olabilir.',y:'Değerler yaklaşık. Paketliyse etiketindekini “Kendin yaz” ile gir.',
+ e:'Değerler ürünün etiketinden. Bir bisküvi yaklaşık 5 gram sayıldı.',
  m:'McDonald’s Türkiye’nin yayımladığı değer.',b:'Burger King Almanya’nın değeri. Türkiye’de porsiyon biraz farklı olabilir.',k:'KFC İngiltere’nin değeri. Türkiye’de porsiyon farklı olabilir.',x:'Popeyes ABD’nin değeri. Türkiye’de parçalar farklı boyda olabilir, yaklaşık say.',d:'Domino’s ABD’nin hamur, sos ve peynir değerlerinden toplandı, yaklaşık say.'};
 let cat=null; // yemek eklerken seçili kategori
 let fday=null,fa=null,kEdit=false; // bakılan gün (boşsa bugün), açık ekleme ekranı, hesap formu
