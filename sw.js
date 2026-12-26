@@ -1,6 +1,6 @@
-// Uygulamayı internetsiz açar: önce telefondaki kopya, arka planda yenisi.
-// Dosya eklenince ya da silinince SURUM'u artır.
-const SURUM = 'gymfit-3';
+// Uygulamayı internetsiz açar. Sayfa önce ağdan istenir, 2 saniyede gelmezse telefondaki kopya açılır.
+// HER YAYINDA SURUM'u artır: açık duran uygulama yeni sürümü bununla fark edip kendini yeniler.
+const SURUM = 'gymfit-4';
 const F = ['barlow-latin-400', 'barlow-latin-ext-400', 'barlow-latin-500', 'barlow-latin-ext-500', 'barlow-latin-600', 'barlow-latin-ext-600',
   'barlow-condensed-latin-600', 'barlow-condensed-latin-ext-600', 'barlow-condensed-latin-700', 'barlow-condensed-latin-ext-700'];
 const DOSYALAR = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...F.map(f => `fonts/${f}-normal.woff2`)];
@@ -8,8 +8,14 @@ const DOSYALAR = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 
-self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gymfit-') && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const eski = (await caches.keys()).filter(k => k.startsWith('gymfit-') && k !== SURUM);
+  await Promise.all(eski.map(k => caches.delete(k)));
+  await self.clients.claim();
+  // 1-3 arası sürümler kendini yenileyemiyor, açık sayfayı buradan yenile. Beklenmez: yeni sayfa bu adımın bitmesini bekler.
+  if (eski.some(k => /^gymfit-[123]$/.test(k)))
+    for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(self.registration.scope + '?s=4').catch(() => {});
+})()));
 
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -20,5 +26,8 @@ self.addEventListener('fetch', e => {
     return y;
   });
   e.waitUntil(taze.catch(() => {}));
-  e.respondWith(caches.open(SURUM).then(c => c.match(anahtar)).then(k => k || taze));
+  const kopya = caches.open(SURUM).then(c => c.match(anahtar));
+  if (r.mode !== 'navigate') return e.respondWith(kopya.then(k => k || taze));
+  const sure = new Promise(ok => setTimeout(ok, 2000)).then(() => kopya).then(k => k || taze);
+  e.respondWith(Promise.race([taze.then(async y => y.ok ? y : await kopya || y), sure]).catch(async h => { const k = await kopya; if (k) return k; throw h; }));
 });

@@ -13,6 +13,7 @@ Kayıtlar yalnızca uygulamanın açıldığı cihazda (IndexedDB) durur, bu dep
 
 Site `gh-pages` dalından yayınlanır: https://caferemiryilmaz.github.io/gymfiyit/
 Güncellemeleri iki dala birden gönder: `git push origin main main:gh-pages`
+Her yayında `sw.js` içindeki `SURUM` artırılmalı, telefondaki uygulama yeni sürümü bununla fark eder.
 
 ## Kalori hesabı
 

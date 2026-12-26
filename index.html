@@ -629,7 +629,13 @@ setInterval(fresh,60000);
 const ro=new ResizeObserver(()=>charts());ro.observe(app);
 try{adopt(JSON.parse(localStorage.getItem(lsKey)))}catch{}
 show(location.hash.slice(1)||'bugun',false);connect();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// yeni sürüm: uygulama öne her geldiğinde bakılır, yarım form yoksa kendiliğinden yenilenir
+let yeni=false;
+function renew(){if(!yeni||document.hidden||typing()||ed||fa||kEdit||Object.values(F).some(v=>v))return;yeni=false;flush().finally(()=>location.reload())}
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller,reg;
+ sw.addEventListener('controllerchange',()=>{if(had){yeni=true;renew()}had=true});
+ sw.register('sw.js').then(r=>reg=r).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){reg?.update().catch(()=>{});renew()}});setInterval(renew,15000)}
 }
 </script>
 </body>
