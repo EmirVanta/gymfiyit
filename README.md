@@ -8,3 +8,8 @@ Kayıtlar yalnızca uygulamanın açıldığı cihazda (IndexedDB) durur, bu dep
 - `sw.js`: internetsiz açılış
 - `manifest.webmanifest` ve simgeler: ana ekran görünümü
 - `fonts/`: Barlow yazı tipi (SIL Open Font License)
+
+## Yayın
+
+Site `gh-pages` dalından yayınlanır: https://caferemiryilmaz.github.io/gymfiyit/
+Güncellemeleri iki dala birden gönder: `git push origin main main:gh-pages`
