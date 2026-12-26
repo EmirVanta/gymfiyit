@@ -102,6 +102,11 @@ textarea{font:500 16px/1.4 Barlow,sans-serif;color:inherit;background:var(--fill
 .ring{position:relative;width:200px;margin:2px auto 20px}.ring svg{display:block;width:100%}.ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ring .num{font-size:52px}
 .steps{margin:0;padding:0;list-style:none;counter-reset:a}.steps li{counter-increment:a;display:flex;gap:12px;align-items:center;margin-top:12px}.steps li::before{content:counter(a);flex:none;width:30px;height:30px;border-radius:50%;background:var(--hot);color:var(--hotink);font-weight:600;display:grid;place-items:center}
 .slot{padding-block:14px;border-top:1px solid var(--line)}h2+.slot{border-top:0}.slot .item{padding-block:6px;border:0}.slot .num{font-size:21px;width:52px}.slot .item{margin-left:62px}
+.tm{position:relative;flex:none;display:inline-grid;place-items:center start;min-height:44px}.tm span{border-bottom:2px dotted currentColor;padding-bottom:1px}
+.tm input,.btn input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;min-width:0}.tm input::-webkit-calendar-picker-indicator,.btn input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.tm:focus-within,.btn:focus-within{outline:3px solid #2f7df6;outline-offset:2px;border-radius:8px}
+.btn{position:relative;display:grid;place-items:center;font:600 16px/1.2 Barlow,sans-serif;color:var(--ink);background:var(--fill);border-radius:14px;min-height:52px;padding:10px 16px;overflow:hidden}.btn.add{color:var(--hott);min-height:46px;flex:none}
+.wk{padding-bottom:14px}.wk .num{font-size:26px}.wk+.slot{border-top:1px solid var(--line)}
 .slot .tip{margin:8px 0 0 62px;color:var(--hott)}
 .slot.tr{padding:12px;border-radius:14px;border:0;margin-block:4px}.slot.tr+.slot{border-top:0}
 .anahtar{flex:none;width:58px;min-height:34px;height:34px;padding:0;border-radius:17px;background:var(--line);position:relative}.anahtar::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgb(0 0 0/.3);transition:transform .2s}.anahtar::before{content:"";position:absolute;inset:-6px}.anahtar[aria-checked=true]{background:var(--hot)}.anahtar[aria-checked=true]::after{transform:translateX(24px)}
@@ -164,7 +169,7 @@ const mins=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+m};
 function clash(c,t,nextG){const a=mins(t),b=a+75,h=TYPE[c].h;return!!(h&&a<h[1]*60&&b>h[0]*60)||(nextG&&b>1440)}
 
 /* durum ve kayıt */
-const S={profile:{},schedule:null,program:null,olcum:[],antrenman:[],ogun:[]};
+const S={profile:{},schedule:null,program:null,olcum:[],antrenman:[],ogun:[],uyku:[]};
 let D=null,F={},ed=null,view='bugun',sel=null,month=key().slice(0,7),exSel='',err='',more=8;
 let db=null,root='',live={},conn='wait',today=key();
 const ready=()=>live.root&&live.olcum&&live.antrenman;
@@ -213,9 +218,22 @@ const MEAL={
  H:[['Kahvaltı','09:00',.25],['Öğle yemeği','13:00',.35],['Akşam yemeği','19:00',.4]],
  N:[['Kahvaltı','08:30',.25],['Öğle yemeği','13:00',.3],['Ara öğün','16:30',.15],['Akşam yemeği','19:30',.3]]};
 const PREG=['Gece işinden önce','23:00',.1];
-const mealTime=(s,c,i)=>s.meals?.[c]?.[i]||(MEAL[c][i]||PREG)[1];
+const wakeOf=k=>S.uyku.find(x=>x.date===k)?.wake;
+const hm=m=>{m=Math.round(m/5)*5%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+// Uyanma saati geçerli aralık: geceden çıkılan gün iş 09:00'da bittiği için sonrası
+const wakeOk=(t,c)=>/^\d\d:\d\d$/.test(t)&&mins(t)>=(c==='G'?570:240)&&mins(t)<=1320;
+function wakeMeals(c,w){ // öneri saatlerini uyanmaya göre kaydırır; molalar ve iş çıkışı yerinde kalır
+ const d=MEAL[c].map(x=>mins(x[1]));if(!w||!wakeOk(w,c))return d.map(hm);
+ const u=mins(w),b=u+30,cl=(v,a,z)=>Math.min(z,Math.max(a,v));
+ if(c==='S')d[0]=u>=510?u+10:Math.min(b,510); // 09:00'da iş var
+ else if(c==='A'){d[0]=u>=900?u+10:Math.min(b,915);d[1]=d[0]>=780?Math.max(d[0]+60,930):cl(d[0]+285,720,915)}
+ else if(c==='G'){d[2]=b;d[3]=Math.min(1380,Math.max(b+150,cl(b+210,1110,1290)))}
+ else{ // çalışılmayan gün: akşam yemeği yarı yarıya kayar, aradakiler orantılı yerleşir
+  const o=[...d],n=d.length-1,z=c==='H'?1230:1320,e=Math.min(1410,Math.max(b+120*n,cl(o[n]+(b-o[0])/2,1080,z)));
+  d.forEach((_,i)=>d[i]=b+(e-b)*(o[i]-o[0])/(o[n]-o[0]))}
+ return d.map(hm)}
 function slots(k,s=sch()){ // sıra numarası kayıtlarda saklanır, saat değişse de aynı kalır
- const c=phys(k,s),l=MEAL[c].map(([n,,w],i)=>({i,n,w,t:mealTime(s,c,i)}));
+ const c=phys(k,s),wt=wakeMeals(c,wakeOf(k)),l=MEAL[c].map(([n,,w],i)=>({i,n,w,t:s.meals?.[c]?.[i]||wt[i]}));
  if(shift(k,s)==='G')l.push({i:l.length,n:PREG[0],w:PREG[2],t:s.meals?.P?.[0]||PREG[1]});
  const sum=l.reduce((a,x)=>a+x.w,0);l.forEach(x=>x.w/=sum);return l}
 // Gece vardiyası dışında beslenme günü 04:00'te döner: akşam vardiyasından sonra yenen, biten güne yazılır.
@@ -934,6 +952,13 @@ function suggest(){
  ${shown.map((b,j)=>`<section><h2 style="margin-bottom:4px">${esc(b.n)}</h2><p class="soft sm">${kc(b.k)} kcal, ${kc(b.p)} g protein</p><div style="margin-top:6px">${b.it.map(y=>`<div class="item"><div class="x"><b>${esc(y.x.n)}</b><p class="soft sm">${qty(y)}</p></div><button class="link sm" data-a="nope" data-n="${esc(y.x.n)}" aria-label="${esc(y.x.n)} bir daha önerilmesin">Yemem</button></div>`).join('')}</div><button class="main wide" style="margin-top:8px" data-a="eat" data-i="${j}">Bunu yedim, ekle</button></section>`).join('')||'<section><p>Yemediklerini çıkarınca bu öğün için öneri kalmadı. Aşağıdan birini geri açabilirsin.</p></section>'}
  <section>${all.length>3?'<button class="wide" data-a="sugmore">Başka öneriler</button>':''}<button class="wide" style="margin-top:8px" data-a="suglist">Listeden kendin seç</button></section>
  <section><h2>Yemediklerin</h2><p class="soft sm">Dokunduğun grup önerilmez. Alerjin varsa paketin ya da yemeğin içindekileri yine de kontrol et.</p><div class="pick" style="margin-bottom:0">${Object.entries(NOT).map(([v,[t]])=>`<button data-a="nope" data-n="${v}" aria-pressed="${noList().includes(v)}">${t}</button>`).join('')}${noList().filter(v=>!NOT[v]).map(v=>`<button data-a="nope" data-n="${esc(v)}" aria-pressed="true">${esc(v)}</button>`).join('')}</div></section>`+END}
+// Saat yazı gibi görünür, üstündeki görünmez alan telefonun saat seçicisini açar
+const clock=(id,t,label)=>`<span class="num tm"><span>${esc(t)}</span><input type="time" id="${id}" value="${esc(t)}" aria-label="${esc(label)}"></span>`;
+const wakeAsk=c=>c==='G'?'Gündüz uykusundan kaçta uyandın?':'Bugün kaçta uyandın?';
+function wakeCard(){ // Bugün ekranı: girilene kadar sorar, akşama doğru vazgeçer
+ const k=foodDay(),c=phys(k),d=new Date(),m=d.getHours()*60+d.getMinutes();
+ if(k!==key()||wakeOf(k)||m<(c==='G'?630:240)||m>(c==='G'?1320:1080))return'';
+ return`<section><h2 style="margin-bottom:4px">${wakeAsk(c)}</h2><p class="soft sm">Öğün saatlerin buna göre ayarlanır.</p><div class="row" style="margin-top:14px"><button class="main x" data-a="woke">Şimdi uyandım</button><label class="btn x">Saat seç<input type="time" id="w-${k}" aria-label="Uyanma saati"></label></div></section>`}
 function nextMeal(){ // Bugün ekranı: sıradaki boş öğün
  const k=foodDay(),s=sch(),c=phys(k,s),sl=slots(k,s),g=goals(k,c,sl,need()),d=new Date(),m=d.getHours()*60+d.getMinutes()+(k===key()?0:1440);
  const x=[...sl].sort((a,b)=>order(a.t,c)-order(b.t,c)).find(y=>order(y.t,c)>=m-60&&!g[y.i].full);if(!x)return'';
@@ -1100,7 +1125,7 @@ const VIEW={
 bugun(){
  const n=nextDay(),s=sch(),m=meas().filter(x=>x.kg),l=m.at(-1),w=work()[0],kn=need(),kt=tot(foodDay());
  const wk=Array.from({length:7},(_,i)=>add(today,i));
- return hero()+SH+`${tips()}<section>${active()?`<h2>${esc(D.name)} yarım kaldı</h2><button class="main wide" data-a="go" data-v="antrenman">Antrenmana devam et</button>`:n?`<h2>Sırada: ${esc(n.name)}</h2><p class="soft" style="margin-bottom:14px">${esc(n.ex.map(e=>e.name).join(', '))}</p><button class="main wide" data-a="start" data-id="${esc(n.id)}">Antrenmana başla</button>`:`<h2>Önce programını gir</h2><p class="soft" style="margin-bottom:14px">Hazır bir programla başlayıp değiştirebilir ya da kendininkini yazabilirsin.</p><button class="main wide" data-a="go" data-v="antrenman">Program oluştur</button>`}
+ return hero()+SH+`${tips()}${wakeCard()}<section>${active()?`<h2>${esc(D.name)} yarım kaldı</h2><button class="main wide" data-a="go" data-v="antrenman">Antrenmana devam et</button>`:n?`<h2>Sırada: ${esc(n.name)}</h2><p class="soft" style="margin-bottom:14px">${esc(n.ex.map(e=>e.name).join(', '))}</p><button class="main wide" data-a="start" data-id="${esc(n.id)}">Antrenmana başla</button>`:`<h2>Önce programını gir</h2><p class="soft" style="margin-bottom:14px">Hazır bir programla başlayıp değiştirebilir ya da kendininkini yazabilirsin.</p><button class="main wide" data-a="go" data-v="antrenman">Program oluştur</button>`}
  ${w?`<p class="soft sm" style="margin-top:12px">Son antrenman: ${esc(w.name)}, ${esc(say(w.date,{day:'numeric',month:'long'}))}</p>`:''}</section>
  <div class="tiles"><button class="tile" data-a="food1">${kn?`<span style="width:58px">${ringSvg(kt.kcal/kn.kcal,58,8)}</span><span class="num">${kc(Math.abs(kn.kcal-kt.kcal))}</span><span class="soft sm">${kn.kcal>=kt.kcal?'kcal kaldı':'kcal fazla'}, ${kc(kt.p)} / ${kn.p} g protein</span><span class="add">Yemek ekle</span>`:`<span style="width:58px">${ringSvg(0,58,8)}</span><span class="num" style="font-size:26px">Kalori hesabı</span><span class="soft sm">Günlük ihtiyacını öğren</span><span class="add">Başla</span>`}</button>
  <button class="tile" data-a="go" data-v="gelisim">${spark(m.slice(-12).map(x=>x.kg))}<span class="num"${l?'':' style="font-size:26px"'}>${l?kgf(l.kg)+' kg':'Kilo takibi'}</span><span class="soft sm">${l?esc(say(l.date,{day:'numeric',month:'long'}))+' tartısı':'İlk ölçümünle grafik başlar'}</span><span class="add">Ölçüm gir</span></button></div>
@@ -1109,16 +1134,15 @@ beslenme(){
  if(fa)return adder();
  const cur=foodDay(),k=fday&&fday<cur?fday:cur,s=sch(),ad=shift(k,s),c=phys(k,s),n=need(),t=tot(k),left=n&&n.kcal-t.kcal,sl=slots(k,s),lastI=sl.length-1,os=S.ogun.filter(o=>o.date===k).sort((a,b)=>(a.ts||0)-(b.ts||0));
  const rows=[...sl.map(x=>({...x,o:order(x.t,c)})),{tr:1,t:s.times[c],o:order(s.times[c],c)}].sort((a,b)=>a.o-b.o);
- const gs=goals(k,c,sl,n),week=Array.from({length:7},(_,i)=>add(cur,i-6)),wt=week.map(tot),full=wt.slice(0,6).filter(x=>x.n);
+ const mine=sl.some(x=>x.i<MEAL[c].length?s.meals?.[c]?.[x.i]:s.meals?.P?.[0]),gs=goals(k,c,sl,n),week=Array.from({length:7},(_,i)=>add(cur,i-6)),wt=week.map(tot),full=wt.slice(0,6).filter(x=>x.n);
  const mac=(v,g,l,m)=>`<div><div class="num">${kc(v)}<span class="soft" style="font-size:17px">${n?' / '+kc(g):''} g</span></div><p class="soft sm">${l}</p>${n?`<div class="meter" style="--m:${m}"><i style="width:${Math.min(100,g?v/g*100:0)}%"></i></div>`:''}</div>`;
  return head('Beslenme',`${esc(say(k))}${vt(ad)}`,`<button class="round" data-a="fd" data-n="-1" aria-label="Önceki gün">${chev(-1)}</button><button class="round" data-a="fd" data-n="1" aria-label="Sonraki gün"${k===cur?' disabled':''}>${chev(1)}</button>`)+SH+`<section>${n?`<div class="ring" role="img" aria-label="${kc(Math.abs(left))} ${left>=0?'kcal kaldı':'kcal hedefin üstünde'}, ${kc(t.kcal)} / ${kc(n.kcal)}">${ringSvg(t.kcal/n.kcal,200,18)}<div><span class="num">${kc(Math.abs(left))}</span><span>${left>=0?'kcal kaldı':'kcal fazla'}</span><span class="soft sm">${kc(t.kcal)} / ${kc(n.kcal)}</span></div></div>`:`<div class="num" style="font-size:52px">${kc(t.kcal)}</div><p style="margin-bottom:16px">kcal yedin</p>`}<div class="figs" style="margin:0">${mac(t.p,n?.p,'protein','var(--hot)')}${mac(t.c,n?.c,'karbonhidrat','var(--S)')}${mac(t.f,n?.f,'yağ','light-dark(#6455ae,#9a8be6)')}</div>${k===cur&&k!==key()?'<p class="soft sm" style="margin-top:14px">Saat 04:00’a kadar yediklerin bu güne yazılır.</p>':''}</section>
  ${n?'':calc()}
- <section><h2>Öğünler</h2>${rows.map(x=>{if(x.tr)return`<div class="slot tr row" data-c="${ad}"><span class="num">${esc(x.t)}</span><b class="x">Antrenman</b></div>`;
+ <section><h2>Öğünler</h2><div class="row wk" style="flex-wrap:nowrap"><div class="x"><b>${k===cur?wakeAsk(c):'Uyanma saati'}</b><p class="soft sm">${wakeOf(k)?'Öğün saatleri buna göre ayarlandı.':'Girersen öğün saatleri buna göre kayar.'}</p></div>${wakeOf(k)?clock('w-'+k,wakeOf(k),'Uyanma saati')+`<button class="link sm" data-a="unwake" data-k="${k}" aria-label="Uyanma saatini sil">Sil</button>`:`<label class="btn add">Saat gir<input type="time" id="w-${k}" aria-label="Uyanma saati"></label>`}</div>${rows.map(x=>{if(x.tr)return`<div class="slot tr row" data-c="${ad}">${clock('t-'+c,x.t,'Antrenman saati')}<b class="x">Antrenman</b></div>`;
   const m=os.filter(o=>Math.min(o.slot||0,lastI)===x.i),e=m.reduce((a,o)=>a+o.kcal,0);
-  return`<div class="slot"><div class="row" style="flex-wrap:nowrap"><span class="num">${esc(x.t)}</span><div class="x"><h3>${x.n}</h3><p class="soft sm">${e?kc(e)+' kcal':n?'yaklaşık '+kc(Math.round(gs[x.i].k/50)*50)+' kcal':''}</p></div><button class="add" data-a="add" data-i="${x.i}" data-k="${k}" aria-label="${x.n} için yemek ekle">Ekle</button></div>${k===cur&&!m.length?`<button class="tip sm" data-a="sug" data-i="${x.i}" data-k="${k}" aria-label="${x.n} için tavsiye al">Tavsiye al</button>`:''}${m.map(o=>`<div class="item"><div class="x"><b>${esc(o.name)}</b><p class="soft sm">${line(o)}</p></div><button class="link del sm" data-a="delo" data-id="${esc(o.id)}" aria-label="${esc(o.name)} sil">Sil</button></div>`).join('')}</div>`}).join('')}</section>
+  return`<div class="slot"><div class="row" style="flex-wrap:nowrap">${clock('o-'+(x.i>=MEAL[c].length?'P-0':c+'-'+x.i),x.t,x.n+' saati')}<div class="x"><h3>${x.n}</h3><p class="soft sm">${e?kc(e)+' kcal':n?'yaklaşık '+kc(Math.round(gs[x.i].k/50)*50)+' kcal':''}</p></div><button class="add" data-a="add" data-i="${x.i}" data-k="${k}" aria-label="${x.n} için yemek ekle">Ekle</button></div>${k===cur&&!m.length?`<button class="tip sm" data-a="sug" data-i="${x.i}" data-k="${k}" aria-label="${x.n} için tavsiye al">Tavsiye al</button>`:''}${m.map(o=>`<div class="item"><div class="x"><b>${esc(o.name)}</b><p class="soft sm">${line(o)}</p></div><button class="link del sm" data-a="delo" data-id="${esc(o.id)}" aria-label="${esc(o.name)} sil">Sil</button></div>`).join('')}</div>`}).join('')}<p class="soft sm" style="margin-top:10px">Saati değiştirmek için üstüne dokun.${c==='N'?'':` Değişiklik “${AD[c]}” olan bütün günlerde geçerli olur.`}${mine?' Elle değiştirdiğin saatler uyanmana göre kaymaz.':''}</p>${mine?`<button class="link sm" data-a="mealreset" data-c0="${c}">Önerilen öğün saatlerine dön</button>`:''}</section>
  <section><h2>Son 7 gün</h2><div class="week">${week.map(d=>`<div class="dow">${say(d,{weekday:'short'})}</div>`).join('')}${week.map((d,i)=>`<button class="day${d===k?' now':''}" data-c="${shift(d,s)}" data-a="fday" data-k="${d}" aria-label="${esc(say(d))}, ${wt[i].n?kc(wt[i].kcal)+' kcal':'kayıt yok'}"><b>${+d.slice(8)}</b>${wt[i].n?kc(wt[i].kcal):'–'}</button>`).join('')}</div><p class="soft sm" style="margin-top:12px">${full.length?`Kayıt girdiğin önceki günlerin ortalaması ${kc(full.reduce((a,x)=>a+x.kcal,0)/full.length)} kcal.`:'Kayıt girdikçe günlük ortalaman burada çıkar.'}</p></section>
- ${n?kEdit?calc():`<section><h2>Günlük hedefin ${kc(n.kcal)} kcal</h2><p class="soft">Hiç hareket etmeden yaktığın yaklaşık ${kc(n.bmr)}, hareketinle birlikte ${kc(n.tdee)} kcal. ${S.profile.k.kcal?'Hedefi kendin yazdın.':'Hedef, amacına göre hesaplandı ve yeni tartında kendiliğinden güncellenir.'}${n.floor?' Çok düşmesin diye alt sınırda tutuldu.':''}</p><p class="soft sm" style="margin-top:8px">Bu bir tahmin. 2-3 hafta tartını izle, kilon beklediğin gibi gitmiyorsa hedefi 100-200 kcal değiştir. Hastalığın ya da düzenli ilacın varsa hedefi hekiminle belirle.</p><button style="margin-top:14px" data-a="calc">Hesabı değiştir</button></section>`:''}
- <section><h2>Öğün saatleri</h2><p class="soft" style="margin-bottom:14px">${c==='N'?'Başlangıç önerisi. Kendi gününe göre değiştir.':AD[c]+' için başlangıç önerisi. Uykuna ve molana göre değiştir.'}</p><div class="two">${sl.map(x=>`<label>${x.n}<input type="time" id="o-${x.i>=MEAL[c].length?'P-0':c+'-'+x.i}" value="${esc(x.t)}"></label>`).join('')}</div></section>`+END},
+ ${n?kEdit?calc():`<section><h2>Günlük hedefin ${kc(n.kcal)} kcal</h2><p class="soft">Hiç hareket etmeden yaktığın yaklaşık ${kc(n.bmr)}, hareketinle birlikte ${kc(n.tdee)} kcal. ${S.profile.k.kcal?'Hedefi kendin yazdın.':'Hedef, amacına göre hesaplandı ve yeni tartında kendiliğinden güncellenir.'}${n.floor?' Çok düşmesin diye alt sınırda tutuldu.':''}</p><p class="soft sm" style="margin-top:8px">Bu bir tahmin. 2-3 hafta tartını izle, kilon beklediğin gibi gitmiyorsa hedefi 100-200 kcal değiştir. Hastalığın ya da düzenli ilacın varsa hedefi hekiminle belirle.</p><button style="margin-top:14px" data-a="calc">Hesabı değiştir</button></section>`:''}`+END},
 antrenman(){
  if(active())return session();if(ed)return editor();
  const p=days(),n=nextDay(),w=work();
@@ -1191,7 +1215,7 @@ function show(v,push=true){view=VIEW[v]?v:'bugun';err='';closeAdd();fday=null;kE
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!==view)show(v,false)});
 
 /* yedek: {gymfit:1, docs:{'/profile':{…}, '/lists/olcum/2027-01-01':{…}}} */
-const dump=()=>{const docs={};if(Object.keys(S.profile).length)docs['/profile']=S.profile;if(S.schedule)docs['/schedule']=S.schedule;if(S.program)docs['/program']=S.program;S.olcum.forEach(m=>docs['/lists/olcum/'+m.date]=m);S.antrenman.forEach(w=>docs['/lists/antrenman/'+w.id]=w);S.ogun.forEach(o=>docs['/lists/ogun/'+o.id]=o);return JSON.stringify({gymfit:1,docs})};
+const dump=()=>{const docs={};if(Object.keys(S.profile).length)docs['/profile']=S.profile;if(S.schedule)docs['/schedule']=S.schedule;if(S.program)docs['/program']=S.program;S.olcum.forEach(m=>docs['/lists/olcum/'+m.date]=m);S.antrenman.forEach(w=>docs['/lists/antrenman/'+w.id]=w);S.ogun.forEach(o=>docs['/lists/ogun/'+o.id]=o);S.uyku.forEach(u=>docs['/lists/uyku/'+u.date]=u);return JSON.stringify({gymfit:1,docs})};
 function clean(raw){ // yalnızca tanınan ve geçerli alanlar alınır
  const o=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));if(o.gymfit!==1||typeof o.docs!=='object'||!o.docs)throw 0;
  const out={},st=(v,n=80)=>String(v??'').slice(0,n),nn=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b?v:null,tm=v=>/^\d\d:\d\d$/.test(v),id=v=>/^[\w-]{1,60}$/.test(v);let bad=0;
@@ -1202,6 +1226,7 @@ function clean(raw){ // yalnızca tanınan ve geçerli alanlar alınır
    else if(k==='/program'){v={days:d.days.filter(x=>id(x.id)).map(x=>({id:x.id,name:st(x.name),ex:x.ex.map(e=>({name:st(e.name),sets:nn(e.sets,1,12)||3,reps:st(e.reps,12)}))}))};if(!v.days.length)v=null}
    else if(k.startsWith('/lists/olcum/')&&isKey(d.date)&&nn(d.kg,30,300)){v={date:d.date,kg:d.kg};if(nn(d.cm,120,230))v.cm=d.cm;if(nn(d.bel,40,200))v.bel=d.bel;to='/lists/olcum/'+d.date}
    else if(k.startsWith('/lists/antrenman/')&&id(d.id)&&isKey(d.date)){v={id:d.id,day:id(d.day)?d.day:'',name:st(d.name),date:d.date,shift:TYPE[d.shift]?d.shift:'N',ts:nn(d.ts,0,1e14)||0,ex:d.ex.map(e=>({name:st(e.name),sets:e.sets.map(x=>({kg:nn(x.kg,0,2000)||0,reps:nn(x.reps,1,1e4)})).filter(x=>x.reps)})).filter(e=>e.sets.length)};to='/lists/antrenman/'+d.id;if(!v.ex.length)v=null}
+   else if(k.startsWith('/lists/uyku/')&&isKey(d.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(d.wake)){v={date:d.date,wake:d.wake};to='/lists/uyku/'+d.date}
    else if(k.startsWith('/lists/ogun/')&&id(d.id)&&isKey(d.date)&&nn(d.kcal,0,1e4)!=null){v={id:d.id,date:d.date,slot:nn(d.slot,0,9)||0,ts:nn(d.ts,0,1e14)||0,name:st(d.name),kcal:d.kcal,p:nn(d.p,0,2e3)||0,c:nn(d.c,0,2e3)||0,f:nn(d.f,0,2e3)||0};if(nn(d.g,0,3e3))v.g=d.g;to='/lists/ogun/'+d.id}
   }catch{v=null}
   if(v)out[to]=v;else bad++}
@@ -1219,6 +1244,8 @@ const marked=()=>save('/profile',{...S.profile,backup:key()});
 
 /* eylemler */
 const putSch=(o,m,u)=>save('/schedule',{...sch(),...o},m,u);
+function putWake(k,t){const c=phys(k),o=S.uyku.find(x=>x.date===k);if(!wakeOk(t,c))return document.activeElement?.blur(),render(),toast(c==='G'?'Geceden çıktığın gün için 09:30 ile 22:00 arasında bir saat gir.':'04:00 ile 22:00 arasında bir saat gir.');
+ return save('/lists/uyku/'+k,{date:k,wake:t},'Öğün saatlerin uyanmana göre ayarlandı',()=>save('/lists/uyku/'+k,o||null,'Geri alındı'))}
 const putFood=async o=>{const x={id:uid(),date:fa.day,slot:fa.slot,ts:Date.now(),...o};if(await save('/lists/ogun/'+x.id,x,`${x.name} eklendi, ${kc(x.kcal)} kcal`,()=>save('/lists/ogun/'+x.id,null,'Geri alındı'))){closeAdd();err='';document.activeElement?.blur();render();scrollTo(0,fy)}};
 let fy=0;
 const openAdd=(day,slot)=>{fy=scrollY;closeAdd();fa={day,slot,food:null,man:false};err='';render();scrollTo(0,0)};
@@ -1234,6 +1261,9 @@ const ACT={
  times(){show('takvim');$('saatler').scrollIntoView()},
  restore(){show('gelisim');$('yedek').scrollIntoView()},
  add:b=>openAdd(b.dataset.k,+b.dataset.i),
+ woke(){const d=new Date();putWake(foodDay(),hm(d.getHours()*60+d.getMinutes()))},
+ unwake(b){const o=S.uyku.find(x=>x.date===b.dataset.k);if(o)save('/lists/uyku/'+o.date,null,'Uyanma saati silindi',()=>save('/lists/uyku/'+o.date,o,'Geri alındı'))},
+ mealreset(b){const old=S.schedule,m={...sch().meals};delete m[b.dataset.c0];if(shift(fday||foodDay())==='G')delete m.P;putSch({meals:m},'Önerilen saatlere dönüldü',()=>save('/schedule',old))},
  food1(){const ok=need();show('beslenme');if(!ok)return;const d=foodDay(),c=phys(d),now=new Date(),h=now.getHours()*60+now.getMinutes(),m=d===key()?h:h+1440;openAdd(d,slots(d).reduce((a,x)=>Math.abs(order(x.t,c)-m)<Math.abs(order(a.t,c)-m)?x:a).i);fy=0},
  sug(b){openAdd(b.dataset.k,+b.dataset.i);fa.sug=true;fa.off=0;render()},sugmore(){fa.off+=3;render();scrollTo(0,0)},suglist(){fa.sug=false;render();scrollTo(0,0)},
  async nope(b){const n=b.dataset.n,old=noList(),on=old.includes(n),put=l=>save('/profile',{...S.profile,no:l},'');fa.off=0;if(await put(on?old.filter(x=>x!==n):[...old,n]))toast(on?'Yeniden önerilecek':`${NOT[n]?.[0]||n} artık önerilmeyecek`,()=>put(old))},
@@ -1291,8 +1321,12 @@ app.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 app.addEventListener('change',e=>{const t=e.target;
  if(t.id==='b-file'&&t.files[0]){const x=t.files[0];t.value='';x.size>2e7?toast('Dosya çok büyük.'):x.text().then(load)}
  if(t.id==='ex-sel'){exSel=t.value;charts()}
- if(/^o-/.test(t.id)&&t.value){const[,c,i]=t.id.split('-'),m=sch().meals||{};putSch({meals:{...m,[c]:{...m[c],[i]:t.value}}},'Öğün saati kaydedildi')}
+ if(/^o-/.test(t.id)&&t.value){const[,c,i]=t.id.split('-'),m=sch().meals||{},old=S.schedule;t.previousElementSibling.textContent=t.value;putSch({meals:{...m,[c]:{...m[c],[i]:t.value}}},'Öğün saati kaydedildi',()=>save('/schedule',old))}
+ if(/^w-/.test(t.id)&&t.value){if(t.previousElementSibling)t.previousElementSibling.textContent=t.value;putWake(t.id.slice(2),t.value)}
  if(/^t-/.test(t.id)&&t.value)putSch({times:{...sch().times,[t.id.slice(2)]:t.value}},'Saat kaydedildi')});
+// Masaüstünde saat seçici yalnızca simgeye basınca açılır
+app.addEventListener('click',e=>{if(e.target.matches('.tm input,.btn input'))try{e.target.showPicker()}catch{}});
+app.addEventListener('focusout',e=>{if(e.target.matches('.tm input')&&!e.target.value)late=true},true);
 app.addEventListener('submit',async e=>{e.preventDefault();
  const form=e.target.dataset.f,btn=e.submitter;
  if(form==='food'){const g=amount(),x=FOOD[fa.food];if(!g){err='Miktarı 1 ile 3000 gram arasında yaz.';return render()}if(btn)btn.disabled=true;await putFood({name:x.n,g,...by(x,g)});if(btn)btn.disabled=false;return}
@@ -1323,7 +1357,7 @@ async function connect(){
   const tx=async(mode,fn)=>{let t;try{t=box.transaction('docs',mode)}catch{box=await openDb();t=box.transaction('docs',mode)}return new Promise((ok,no)=>{const r=fn(t.objectStore('docs'));t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>no(t.error)})};
   const pull=async()=>{let ks,vs;await tx('readonly',o=>{ks=o.getAllKeys();vs=o.getAll()});
    const at=p=>ks.result.flatMap((k,i)=>k.startsWith(p)?[vs.result[i]]:[]),one=p=>vs.result[ks.result.indexOf(p)];
-   S.profile=one('/profile')||{};S.schedule=one('/schedule')||null;S.program=one('/program')||null;S.olcum=at('/lists/olcum/');S.antrenman=at('/lists/antrenman/');S.ogun=at('/lists/ogun/');return one('/draft')};
+   S.profile=one('/profile')||{};S.schedule=one('/schedule')||null;S.program=one('/program')||null;S.olcum=at('/lists/olcum/');S.antrenman=at('/lists/antrenman/');S.ogun=at('/lists/ogun/');S.uyku=at('/lists/uyku/');return one('/draft')};
   const put=async docs=>{await tx('readwrite',o=>{for(const[k,v]of Object.entries(docs))v?o.put(v,k):o.delete(k)});if(!('/draft'in docs)){await pull();soft()}};
   const draft=await pull();adopt(draft);
   db={many:put,doc:p=>({set:d=>put({[p]:d}),delete:()=>put({[p]:null})})};
