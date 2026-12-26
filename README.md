@@ -17,4 +17,8 @@ Her yayında `sw.js` içindeki `SURUM` artırılmalı, telefondaki uygulama yeni
 
 ## Kalori hesabı
 
-Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesindeki değerler yaklaşıktır.
+Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesi `index.html` içindeki `FOOD` metnidir, her satırın sonunda kaynağı yazar:
+
+- `t`: Health Canada, "Nutrient Value of Some Common Foods" (Open Government Licence – Canada) ve birkaç satırda USDA Home and Garden Bulletin 72
+- `r`: aynı tablolardaki malzemelerden, tipik bir ev tarifiyle hesaplandı
+- `y`: yaklaşık değer, resmi bir tabloyla doğrulanmadı

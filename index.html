@@ -221,138 +221,532 @@ function need(){ // Mifflin-St Jeor
 const tot=k=>S.ogun.filter(o=>o.date===k).reduce((a,o)=>({kcal:a.kcal+o.kcal,p:a.p+(o.p||0),c:a.c+(o.c||0),f:a.f+(o.f||0),n:a.n+1}),{kcal:0,p:0,c:0,f:0,n:0});
 const kc=n=>Math.round(n).toLocaleString('tr-TR');
 const flat=s=>low(s).replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-// Yaklaşık değerler, yenen haliyle 100 gramda: ad|kcal|protein|karbonhidrat|yağ|porsiyon gramı|porsiyon adı
-const FOOD=`Yumurta, haşlanmış|155|12.6|1.1|10.6|50|adet
-Yumurta, sahanda yağlı|196|13.6|0.8|15|50|adet
-Omlet, sade|154|10.6|0.6|11.7|120|porsiyon
-Menemen|95|5|4|6.6|200|porsiyon
-Beyaz peynir, tam yağlı|275|16|2.5|22.5|30|dilim
-Kaşar peyniri|375|26|2|29.5|25|dilim
-Lor peyniri|100|13|3.5|3.8|50|kase
-Zeytin, siyah|185|1.2|5|18|20|5 adet
-Zeytinyağı|884|0|0|100|10|yemek kaşığı
-Tereyağı|717|0.9|0.1|81|10|tatlı kaşığı
-Bal|304|0.3|82.4|0|20|yemek kaşığı
-Reçel|265|0.4|66|0.1|20|yemek kaşığı
-Tahin pekmez|450|10|45|26.5|30|porsiyon
-Fıstık ezmesi|598|22.5|22|50|20|yemek kaşığı
-Sucuk, pişmiş|430|22|2|37|40|porsiyon
-Simit|320|10|56|6.5|100|adet
-Poğaça, peynirli|360|9|40|18.5|80|adet
-Su böreği|260|9|25|14|150|dilim
-Peynirli börek|300|9.5|29|16|130|dilim
-Gözleme, peynirli|250|9|32|9.5|200|adet
-Ekmek, beyaz|265|9|50|2.8|25|dilim
-Ekmek, tam buğday|247|12|42|3.4|25|dilim
-Lavaş|280|9|56|2|60|adet
-Bazlama|265|8|54|1.8|100|adet
-Yulaf ezmesi, kuru|379|13|67.7|6.5|40|kase
-Granola|450|10|62|18|40|kase
-Mercimek çorbası|60|3.2|8.5|1.7|250|kase
-Ezogelin çorbası|58|2.6|9|1.6|250|kase
-Tarhana çorbası|50|1.9|8|1.3|250|kase
-Tavuk suyu çorba|45|3.2|4.5|1.6|250|kase
-Yayla çorbası|55|2.2|6.5|2.3|250|kase
-Tavuk göğsü, ızgara|165|31|0|3.6|150|porsiyon
-Tavuk but, derisiz pişmiş|185|25|0|9.2|150|porsiyon
-Tavuk kanat, pişmiş|270|26|0|18.5|150|porsiyon
-Tavuk sote|130|16|4|5.6|200|porsiyon
-Hindi göğsü, pişmiş|147|30|0|2.1|150|porsiyon
-Dana bonfile, ızgara|205|28.5|0|9.6|150|porsiyon
-Dana kıyma, yağlı pişmiş|254|26|0|16.5|100|porsiyon
-Izgara köfte|240|19|6|15.5|150|porsiyon
-Adana kebap, yalnız et|260|19|2|19.5|150|porsiyon
-Kuzu pirzola, ızgara|290|25|0|21|120|porsiyon
-Et sote|170|19|4|8.6|200|porsiyon
-Et döner, yalnız et|250|22|3|16.6|100|porsiyon
-Tavuk döner, yalnız et|190|22|3|10|100|porsiyon
-Et döner dürüm|235|12|25|9.5|250|adet
-Tavuk döner dürüm|210|12|25|6.8|250|adet
-İskender|190|10|13|11|400|porsiyon
-Lahmacun|230|10|32|6.8|130|adet
-Kıymalı pide|255|11|32|9.2|300|adet
-Kaşarlı pide|280|12|34|10.6|300|adet
-Pizza, karışık|266|11|33|10|110|dilim
-Hamburger|255|13|24|12|220|adet
-Tost, kaşarlı|310|13|34|13.5|120|adet
-Somon, pişmiş|206|22|0|12.4|150|porsiyon
-Ton balığı, süzülmüş|116|25.5|0|0.8|80|küçük kutu
-Levrek, ızgara|124|23.6|0|2.6|200|porsiyon
-Hamsi, tava|230|19|8|13.5|150|porsiyon
-Pirinç pilavı|155|2.7|28|3.5|150|porsiyon
-Pirinç, sade haşlanmış|130|2.7|28.2|0.3|150|porsiyon
-Bulgur pilavı|120|3.4|20.5|2.7|150|porsiyon
-Makarna, sade haşlanmış|158|5.8|30.9|0.9|200|porsiyon
-Makarna, kıymalı soslu|165|7.5|21|5.6|250|porsiyon
-Mantı, yoğurtlu|165|7|20|6.3|250|porsiyon
-Patates, haşlanmış|87|1.9|20.1|0.1|150|adet
-Patates kızartması|312|3.4|41|15|120|porsiyon
-Patates püresi|105|2|15.5|3.9|150|porsiyon
-Kuru fasulye yemeği|110|6|14.5|3.1|250|porsiyon
-Nohut yemeği|120|6|16|3.6|250|porsiyon
-Yeşil mercimek yemeği|95|5.8|13|2.2|250|porsiyon
-Barbunya pilaki|115|5|15.5|3.7|200|porsiyon
-Karnıyarık|130|5.5|6.5|9.1|250|porsiyon
-Musakka|120|5.5|7|7.8|250|porsiyon
-Taze fasulye, zeytinyağlı|75|1.8|7|4.4|200|porsiyon
-Türlü|70|1.6|8|3.5|250|porsiyon
-Ispanak yemeği|75|3|6|4.3|200|porsiyon
-Yaprak sarma, zeytinyağlı|170|2.8|23|7.4|150|5-6 adet
-Biber dolması, etli|125|5.5|12|6.1|200|2 adet
-Çiğ köfte, etsiz|170|4.5|28|4.5|150|porsiyon
-Çoban salata, yağlı|65|1.1|5|4.6|200|porsiyon
-Yeşil salata, yağsız|18|1.2|3|0.2|150|porsiyon
-Yoğurt, tam yağlı|61|3.5|4.7|3.3|200|kase
-Yoğurt, süzme|97|9|4|5|150|kase
-Cacık|40|2.1|3.2|2.1|200|kase
-Ayran|36|1.8|2.7|1.9|250|bardak
-Süt, tam yağlı|61|3.2|4.8|3.3|200|bardak
-Süt, yarım yağlı|47|3.3|4.8|1.6|200|bardak
-Kefir|60|3.3|4.7|3.2|200|bardak
-Whey protein tozu|390|78|8|5.5|30|ölçek
-Protein bar|360|33|36|11|60|adet
-Muz|89|1.1|22.8|0.3|120|adet
-Elma|52|0.3|13.8|0.2|180|adet
-Portakal|47|0.9|11.8|0.1|150|adet
-Mandalina|53|0.8|13.3|0.3|80|adet
-Üzüm|69|0.7|18.1|0.2|150|kase
-Karpuz|30|0.6|7.6|0.2|300|dilim
-Çilek|32|0.7|7.7|0.3|150|kase
-Avokado|160|2|8.5|14.7|100|yarım
-Hurma|277|1.8|75|0.2|24|adet
-Kuru kayısı|241|3.4|62.6|0.5|30|4 adet
-Ceviz|654|15.2|13.7|65.2|20|4 yarım
-Badem|579|21.2|21.6|49.9|20|15 adet
-Fındık|628|15|16.7|60.8|20|15 adet
-Antep fıstığı|560|20|27.5|45|30|avuç
-Domates|18|0.9|3.9|0.2|120|adet
-Salatalık|15|0.7|3.6|0.1|120|adet
-Brokoli, haşlanmış|35|2.4|7.2|0.4|150|porsiyon
-Mısır, haşlanmış|96|3.4|21|1.5|150|adet
-Humus|210|7|17|13|60|porsiyon
-Çikolata, sütlü|535|7.7|59|29.7|25|parça
-Bitter çikolata|580|7.8|46|40|25|parça
-Bisküvi, sade|440|7|73|13.5|25|4 adet
-Patates cipsi|536|7|53|34.6|40|küçük paket
-Baklava|430|6|48|24|60|2 dilim
-Sütlaç|130|3.4|22|3.3|200|kase
-Künefe|340|8|38|17.5|150|porsiyon
-Dondurma|207|3.5|23.6|11|100|2 top
-Kola|42|0|10.6|0|330|kutu
-Enerji içeceği|45|0|11|0|250|kutu
-Meyve suyu|46|0.4|11|0.1|200|bardak
-Çay şekeri|400|0|100|0|3|küp
-Türk kahvesi, sade|5|0.3|0.8|0|65|fincan
-Latte|50|3|4.8|2|300|bardak`.split('\n').map(x=>{const[n,k,p,c,f,g,u]=x.split('|');return{n,k:+k,p:+p,c:+c,f:+f,g:+g,u,q:flat(n)}});
+// Yenen haliyle 100 gramda: ad|kcal|protein|karbonhidrat|yağ|porsiyon gramı|porsiyon adı|kaynak. "#" kategori başlatır.
+// Kaynak: t besin tablosu (Health Canada, Nutrient Value of Some Common Foods, Open Government Licence – Canada; birkaçı USDA HG-72),
+// r aynı tablodaki malzemelerden tarif hesabı, y yaklaşık değer. Adlar kayıtlarda ve "yemediklerin" listesinde geçer, değiştirme.
+const CATS=[],FOOD=[];`#Kahvaltılık
+Yumurta, haşlanmış|155|12.6|1.1|10.6|50|adet|t
+Yumurta, sahanda yağlı|196|13.6|0.8|15|50|adet|t
+Yumurta beyazı, haşlanmış|48|9.1|0.6|0|33|adet|t
+Çırpılmış yumurta|152|10.5|3.2|11.3|120|2 yumurta|t
+Çılbır|127|6.6|3.5|9.3|260|porsiyon|r
+Omlet, sade|154|10.6|0.6|11.7|120|porsiyon|t
+Omlet, kaşarlı|182|12|3.3|13.3|150|porsiyon|t
+Omlet, sebzeli|110|5.2|4.5|8.3|200|porsiyon|t
+Menemen|102|4.7|4.1|7.5|200|porsiyon|r
+Menemen, kaşarlı|127|6.8|4|9.5|220|porsiyon|r
+Sucuklu yumurta|251|14.4|1.9|19.9|145|porsiyon|r
+Kavurmalı yumurta|212|19.5|1.3|13.4|160|porsiyon|r
+Mıhlama (kuymak)|261|9.9|8.6|21.3|120|porsiyon|r
+Beyaz peynir, tam yağlı|275|16|2.5|22.5|30|dilim|t
+Beyaz peynir, yarım yağlı|200|17|3|13.5|30|dilim|y
+Kaşar peyniri|375|26|2|29.5|25|dilim|t
+Tost peyniri|282|20|2|22|20|dilim|t
+Tulum peyniri|345|22|2.5|27.5|30|porsiyon|y
+Hellim, ızgara|320|22|2.5|25|50|2 dilim|y
+Çökelek|120|18|4|3.5|50|kase|y
+Lor peyniri|100|13|3.5|3.8|50|kase|y
+Krem peynir|355|6.9|3.4|34.5|20|yemek kaşığı|t
+Labne|190|6|4|17|25|yemek kaşığı|y
+Zeytin, siyah|185|1.2|5|18|20|5 adet|y
+Zeytin, yeşil|145|1|3.8|15|20|5 adet|y
+Tereyağı|717|0.9|0.1|81|10|tatlı kaşığı|y
+Kaymak|460|3|3|49|25|yemek kaşığı|y
+Bal|304|0.3|82.4|0|20|yemek kaşığı|t
+Reçel|265|0.4|66|0.1|20|yemek kaşığı|t
+Pekmez|295|0|76.2|0|20|yemek kaşığı|t
+Tahin|603|16.7|20|53.3|15|yemek kaşığı|t
+Tahin pekmez|441|8.3|46|26.7|30|porsiyon|r
+Fıstık ezmesi|598|22.5|22|50|20|yemek kaşığı|t
+Badem ezmesi, şekersiz|641|15.6|21.9|59.4|20|yemek kaşığı|t
+Fındık kreması, çikolatalı|534|5.3|60.5|28.9|20|yemek kaşığı|t
+Sucuk, pişmiş|430|22|2|37|40|porsiyon|y
+Pastırma|250|30|1|14|30|5 dilim|y
+Dana salam|273|12.5|5.4|23.2|30|2 dilim|t
+Dana sosis|274|13.2|5.3|21.1|40|adet|t
+Hindi füme|112|14.3|7.1|3.6|40|2 dilim|t
+Yulaf ezmesi, kuru|379|13|67.7|6.5|40|kase|y
+Yulaf lapası, sütlü|116|4.9|15.5|3.7|235|kase|r
+Granola|450|10|62|18|40|kase|t
+Müsli|360|12.5|70|5|40|kase|t
+Mısır gevreği|396|7.7|88.5|0.8|30|kase|t
+Krep, sade|226|5.3|28.9|10.5|40|adet|t
+Pankek|226|5.3|28.9|10.5|40|adet|t
+Yulaflı muzlu pankek|222|9.4|24.8|9.2|150|3 adet|r
+Yumurtalı ekmek|229|7.7|24.6|10.8|65|dilim|t
+#Ekmek ve hamur işi
+Ekmek, beyaz|265|9|50|2.8|25|dilim|t
+Ekmek, tam buğday|247|12|42|3.4|25|dilim|t
+Ekmek, çavdar|260|8.6|48.6|2.9|25|dilim|t
+Ekmek, çok tahıllı|251|11.4|45.7|2.9|25|dilim|t
+Sandviç ekmeği|293|10.5|52.6|3.5|60|adet|t
+Hamburger ekmeği|279|9.3|48.8|4.7|45|adet|t
+Lavaş|280|9|56|2|60|adet|t
+Tortilla lavaş|324|8.2|55.1|6.1|50|adet|t
+Bazlama|265|8|54|1.8|100|adet|y
+Ramazan pidesi|270|9|54|2|60|dilim|y
+Yufka ekmeği|290|9|60|1.2|60|adet|y
+Etimek|390|10|80|2|10|2 dilim|t
+Grissini|410|10|70|10|10|adet|t
+Pirinç patlağı|389|11.1|77.8|2.2|9|adet|t
+Simit|320|10|56|6.5|100|adet|y
+Poğaça, sade|370|7.5|43|18.5|70|adet|y
+Poğaça, peynirli|360|9|40|18.5|80|adet|y
+Açma|385|7.5|45|19|80|adet|y
+Kruvasan, tereyağlı|405|8.8|45.6|21.1|57|adet|t
+Su böreği|238|7.4|22.5|13.3|150|dilim|r
+Peynirli börek|299|9.4|28.2|16.6|130|dilim|r
+Kıymalı börek|278|12|25.9|13.7|130|dilim|r
+Ispanaklı börek|196|5.6|24.4|8.7|130|dilim|r
+Patatesli börek|211|4.2|30.3|8.2|130|dilim|r
+Sigara böreği|398|10.1|31.6|26.1|30|adet|r
+Gözleme, peynirli|270|9.3|36.1|9.9|200|adet|r
+Gözleme, patatesli|219|5.3|39.7|4.3|220|adet|r
+Gözleme, ıspanaklı|218|7.4|32.9|6.7|210|adet|r
+Gözleme, kıymalı|279|13.8|34|9.3|210|adet|r
+Çiğ börek|334|13.4|31.5|16.8|100|adet|r
+Boyoz|420|8|45|23|60|adet|y
+Katmer, fıstıklı|422|9|47.1|23|120|yarım|r
+#Çorba
+Mercimek çorbası|61|3.2|8.7|1.7|250|kase|r
+Ezogelin çorbası|63|2.7|9.5|1.8|250|kase|r
+Tarhana çorbası|50|1.9|8|1.3|250|kase|y
+Domates çorbası|46|1.2|5.1|2.5|250|kase|r
+Domates çorbası, kaşarlı|68|3|4.9|4.3|270|kase|r
+Tavuk suyu çorba|51|4.3|3.8|2|250|kase|r
+Yayla çorbası|61|1.9|7.2|2.7|250|kase|r
+İşkembe çorbası|53|3.8|2.3|3.1|250|kase|r
+Kelle paça çorbası|69|4.7|1.9|4.4|250|kase|r
+Mantar çorbası|65|2.1|4.3|4.4|250|kase|r
+Brokoli çorbası|48|1.3|5.5|2.5|250|kase|r
+Sebze çorbası|43|0.7|6.3|2|250|kase|r
+Düğün çorbası|76|6.4|2.9|4.1|250|kase|r
+Şehriye çorbası|50|1.3|7.3|1.7|250|kase|r
+#Et
+Dana bonfile, ızgara|227|32|0|9.3|150|porsiyon|t
+Dana antrikot, ızgara|307|26.7|0|21.3|180|porsiyon|t
+Dana biftek, yağsız|195|28|0|8|150|porsiyon|t
+Dana rosto|211|33.3|0|6.7|120|porsiyon|t
+Dana kuşbaşı, haşlanmış|244|37.3|0|9.3|120|porsiyon|t
+Dana kıyma, yağlı pişmiş|285|29.3|0|17.3|100|porsiyon|t
+Dana kıyma, az yağlı pişmiş|223|30.7|0|10.7|100|porsiyon|t
+Kuzu pirzola, ızgara|290|25|0|21|120|porsiyon|t
+Kuzu tandır|276|22.7|0|20|150|porsiyon|t
+Kuzu but, fırında|259|25.3|0|16|150|porsiyon|t
+Kuzu şiş|238|21.3|0.8|15.6|180|porsiyon|r
+Çöp şiş|282|24.9|0|18.8|130|porsiyon|r
+Izgara köfte|270|24.9|7.5|14.5|150|porsiyon|r
+İnegöl köfte|276|26.7|4.5|15.6|150|porsiyon|r
+Köfte, az yağlı ev yapımı|241|24|7.5|11.9|150|porsiyon|r
+Kadınbudu köfte|286|17.7|10.9|18.2|150|2 adet|r
+Adana kebap, yalnız et|263|23.3|0.5|17.9|150|porsiyon|r
+Urfa kebap, yalnız et|269|23.7|0.6|18.3|150|porsiyon|r
+Beyti sarma|204|12.3|11.9|11.6|330|porsiyon|r
+Ali nazik|138|9.7|5.5|8.7|350|porsiyon|r
+Hünkar beğendi|143|11.8|6.7|7.9|350|porsiyon|r
+Et sote|170|17.7|3.3|9.3|200|porsiyon|r
+Saç kavurma|210|20.7|2.7|12.6|220|porsiyon|r
+Kavurma|329|34.8|0|20.2|100|porsiyon|r
+Tas kebabı|143|12.6|8.5|6.4|300|porsiyon|r
+Orman kebabı|133|11.3|8.4|5.8|300|porsiyon|r
+Etli güveç|131|11.5|7.7|6.2|300|porsiyon|r
+İzmir köfte|148|8.9|10|7.9|300|porsiyon|r
+Sulu köfte|113|6.9|7.9|5.8|300|porsiyon|r
+Terbiyeli köfte|126|8.4|5.6|7.4|300|porsiyon|r
+Arnavut ciğeri|217|20.4|10.3|10.7|150|porsiyon|r
+Kokoreç, yarım ekmek|290|15|28.1|12.9|220|adet|r
+#Tavuk ve hindi
+Tavuk göğsü, ızgara|165|31|0|3.6|150|porsiyon|t
+Tavuk göğsü, haşlanmış|159|33.3|0|2.7|150|porsiyon|t
+Tavuk but, derisiz pişmiş|169|25.3|0|6.7|150|porsiyon|t
+Tavuk but, derili fırında|249|20|0|18.7|150|porsiyon|t
+Tavuk baget, derisiz|169|25.3|0|6.7|80|adet|t
+Tavuk kanat, pişmiş|270|26|0|18.5|150|porsiyon|t
+Tavuk sote|123|15.9|3.3|5.5|200|porsiyon|r
+Tavuk şiş|156|26.4|1.2|5.1|180|porsiyon|r
+Tavuk pirzola, ızgara|191|29.3|0|8|150|porsiyon|t
+Tavuk köri|143|10.9|5|8.9|250|porsiyon|t
+Kremalı mantarlı tavuk|167|17.4|2.4|9.8|230|porsiyon|r
+Tavuk şinitzel|272|25.1|14.9|12.3|150|porsiyon|r
+Tavuk nugget|297|15.6|16.7|18.8|100|6 adet|t
+Tavuk haşlama, sebzeli|80|9.2|5.4|2.4|350|porsiyon|r
+Fırında tavuk ve patates|153|12.3|10.5|7|310|porsiyon|r
+Tavuk güveç|111|9.2|7.6|5.2|300|porsiyon|r
+Çerkez tavuğu|245|21.4|9|14.9|120|porsiyon|r
+Hindi göğsü, pişmiş|147|30|0|2.1|150|porsiyon|t
+Hindi but, pişmiş|185|25.3|0|8|150|porsiyon|t
+Hindi kıyma, pişmiş|235|28|0|13.3|100|porsiyon|t
+Hindi sote|120|15.9|3.3|5|200|porsiyon|r
+#Balık
+Somon, pişmiş|206|22|0|12.4|150|porsiyon|t
+Somon füme|118|17.5|0|5|40|2 dilim|t
+Ton balığı, süzülmüş|116|25.5|0|0.8|80|küçük kutu|t
+Ton balığı, yağlı süzülmüş|199|29.3|0|8|80|küçük kutu|t
+Levrek, ızgara|124|23.6|0|2.6|200|porsiyon|y
+Çipura, ızgara|135|22|0|5|200|porsiyon|y
+Hamsi, tava|251|21.2|12.5|12.5|150|porsiyon|t
+Hamsi, fırında|175|22|0|9.5|150|porsiyon|y
+Hamsili pilav|174|9.6|17.2|7.1|250|porsiyon|r
+Uskumru, ızgara|263|24|0|17.3|150|porsiyon|t
+Alabalık, fırında|169|24|0|6.7|180|porsiyon|t
+Mezgit, pişmiş|112|24|0|1.3|150|porsiyon|t
+Morina, pişmiş|105|22.7|0|1.3|150|porsiyon|t
+Kalkan, pişmiş|123|20|0|4|150|porsiyon|t
+Sardalya, konserve|208|24.5|0|11.3|100|kutu|t
+Balık köftesi|200|13.3|12.5|10|120|porsiyon|t
+Balık ekmek|197|14.4|23.2|4.9|255|adet|r
+Karides, haşlanmış|100|20|0|1|100|porsiyon|t
+Karides güveç|109|11.2|2.2|6|250|porsiyon|r
+Kalamar tava|197|17.7|11.4|8.9|120|porsiyon|t
+Midye dolma|164|6.8|17.4|7.1|30|adet|r
+#Sebze yemekleri
+Karnıyarık|130|5.7|7|9.3|250|porsiyon|r
+Musakka|128|5.3|8.9|8.3|250|porsiyon|r
+İmam bayıldı|96|0.8|8.2|7.5|250|porsiyon|r
+Taze fasulye, zeytinyağlı|75|1.2|7.2|5.1|200|porsiyon|r
+Etli taze fasulye|89|6.8|5.4|4.7|250|porsiyon|r
+Türlü|79|1.1|8.9|5|250|porsiyon|r
+Etli türlü|97|6.3|8|4.7|250|porsiyon|r
+Ispanak yemeği|76|2.8|7.2|4.9|200|porsiyon|r
+Kıymalı ıspanak|96|6.6|6.2|5.6|250|porsiyon|r
+Yumurtalı ıspanak|93|4.9|4.1|6.9|220|porsiyon|r
+Kabak yemeği, zeytinyağlı|62|1.1|6.1|4.3|250|porsiyon|r
+Kabak mücver|198|5.6|14|13.6|120|3 adet|r
+Kabak sandal, kıymalı|102|6.7|3.8|7|250|porsiyon|r
+Pırasa, zeytinyağlı|87|0.9|8.7|5.8|200|porsiyon|r
+Kereviz, zeytinyağlı|95|1.4|9.9|6.1|200|porsiyon|r
+Enginar, zeytinyağlı|115|2.9|11.7|7|200|porsiyon|r
+Bamya, etli|81|6.5|4.2|4.5|250|porsiyon|r
+Bezelye yemeği|88|2.9|11.7|3.5|250|porsiyon|r
+Bezelye yemeği, etli|106|7.8|9.6|4.1|250|porsiyon|r
+Karnabahar yemeği, kıymalı|86|5.3|4.2|5.5|250|porsiyon|r
+Karnabahar graten|91|4.4|6.4|5.7|250|porsiyon|r
+Karnabahar kızartması|154|3.3|10.7|11.3|150|porsiyon|r
+Kapuska, kıymalı|95|5.4|6.6|5.4|250|porsiyon|r
+Mantar sote|64|2.8|4.5|4.4|200|porsiyon|r
+Fırın mantar, kaşarlı|122|8.3|3.2|9.2|150|porsiyon|r
+Patates yemeği|87|1.1|13.5|3.4|250|porsiyon|r
+Patates yemeği, kıymalı|113|4.9|11.9|5|250|porsiyon|r
+Patates oturtma|149|5.9|12.7|8.3|250|porsiyon|r
+Kızartma, karışık yoğurtlu|124|1.5|8.4|10|250|porsiyon|r
+Şakşuka|99|0.8|6.8|8.5|150|porsiyon|r
+Yaprak sarma, zeytinyağlı|149|1.9|18.5|7.5|150|5-6 adet|r
+Yaprak sarma, etli|168|10|10.4|9.3|150|5-6 adet|r
+Lahana sarması, etli|131|7.4|9.8|6.9|200|5 adet|r
+Biber dolması, etli|140|7.8|11.1|7|200|2 adet|r
+Biber dolması, zeytinyağlı|126|1.7|16.4|6.2|200|2 adet|r
+Kabak dolması, etli|113|6.6|8.7|5.9|250|porsiyon|r
+#Baklagil
+Kuru fasulye yemeği|122|5.4|17.3|4|250|porsiyon|r
+Etli kuru fasulye|137|9.9|15.3|4.4|250|porsiyon|r
+Nohut yemeği|124|4|18.4|4.1|250|porsiyon|r
+Etli nohut|138|8.8|15.6|4.5|250|porsiyon|r
+Yeşil mercimek yemeği|99|5|12.7|3.6|250|porsiyon|r
+Yeşil mercimek, erişteli|112|4.9|14.7|4|250|porsiyon|r
+Barbunya pilaki|123|4|14.3|5.8|200|porsiyon|r
+Börülce salatası|116|4|12.5|5.6|150|porsiyon|r
+Nohut, haşlanmış|119|5.1|22.5|1.1|150|porsiyon|t
+Mercimek, haşlanmış|116|8.9|19.9|0.7|150|porsiyon|t
+Kuru fasulye, haşlanmış|117|7.2|22.2|0.5|150|porsiyon|t
+Mercimek köftesi|180|7|25.7|6.2|125|5 adet|r
+Falafel|335|11.8|29.4|17.6|68|4 adet|t
+Soya fasulyesi, haşlanmış|173|16.5|10.2|8.7|100|porsiyon|t
+Tofu|126|14|2|7.3|100|porsiyon|t
+#Pilav, makarna, patates
+Pirinç pilavı|150|2.4|28|2.8|150|porsiyon|r
+Pirinç, sade haşlanmış|130|2.7|28.2|0.3|150|porsiyon|t
+Esmer pirinç, haşlanmış|112|2.9|23.3|1|150|porsiyon|t
+Nohutlu pilav|150|2.9|26.7|3.3|180|porsiyon|r
+Tavuklu pilav|162|9.8|20|4.5|250|porsiyon|r
+İç pilav|186|5.2|26|6.7|150|porsiyon|r
+Bulgur pilavı|103|2.8|16.9|3.3|150|porsiyon|r
+Bulgur, sade haşlanmış|83|3.1|18.8|0.2|150|porsiyon|t
+Meyhane pilavı|100|2.5|14.8|4.1|180|porsiyon|r
+Firik pilavı, etli|148|9.2|14.8|6.1|180|porsiyon|r
+Kuskus, haşlanmış|112|3.6|22.9|0.2|150|porsiyon|t
+Kinoa, haşlanmış|96|2.7|17.8|1.4|150|porsiyon|t
+Karabuğday (greçka), haşlanmış|92|3.4|20|0.6|150|porsiyon|y
+Makarna, sade haşlanmış|141|4.7|28.4|0.7|200|porsiyon|t
+Makarna, tam buğday|124|5.4|26.4|0.7|200|porsiyon|t
+Makarna, kıymalı soslu|165|7.5|21|5.6|250|porsiyon|t
+Makarna, domates soslu|135|3.7|22.1|3.5|275|porsiyon|r
+Makarna, yoğurtlu|136|4.3|21.3|3.6|280|porsiyon|r
+Makarna, peynirli|176|6.2|23.8|6.1|240|porsiyon|r
+Makarna, kremalı mantarlı|159|4.2|20.5|6.5|290|porsiyon|r
+Makarna, ton balıklı|139|8.6|18.4|3.2|320|porsiyon|r
+Makarna, tavuklu|175|12|18.8|5.5|300|porsiyon|r
+Fırın makarna|173|6.9|20.8|6.7|220|dilim|r
+Lazanya, kıymalı|157|9.5|15.9|6|250|porsiyon|t
+Erişte, cevizli|201|6.2|21.7|10.1|220|porsiyon|r
+Mantı, yoğurtlu|148|7.1|14.4|6.6|250|porsiyon|r
+Patates, haşlanmış|87|1.9|20.1|0.1|150|adet|t
+Patates, fırında|93|2.3|21.4|0.1|170|adet|t
+Tatlı patates, fırında|89|1.8|21.1|0.2|150|adet|t
+Patates kızartması|312|3.4|41|15|120|porsiyon|t
+Patates püresi|105|2|15.5|3.9|150|porsiyon|t
+Elma dilim patates, fırında|200|4.2|31.2|8.3|150|porsiyon|t
+Kumpir|175|4.6|15.7|10.7|430|adet|r
+#Dışarıda
+Et döner, yalnız et|263|28.5|0|15.7|100|porsiyon|r
+Tavuk döner, yalnız et|190|22|3|10|100|porsiyon|t
+Et döner dürüm|226|15.6|19.5|8.9|250|adet|r
+Tavuk döner dürüm|196|16|19.1|5.9|250|adet|r
+Et döner, yarım ekmek|222|14.1|25.4|6.9|260|adet|r
+Tavuk döner, yarım ekmek|209|14.2|24.9|5.9|265|adet|r
+Pilav üstü tavuk döner|154|11.2|16.7|4.4|300|porsiyon|r
+Pilav üstü et döner|178|10.9|16.7|7|300|porsiyon|r
+İskender|193|12.3|13.6|9.6|400|porsiyon|r
+Adana dürüm|223|14.1|19.3|9.3|230|adet|r
+Tavuk şiş dürüm|189|17.8|19.1|4.4|225|adet|r
+Çiğ köfte dürüm|218|6.5|39.7|4.3|180|adet|r
+Çiğ köfte, etsiz|145|4.1|24.5|4.5|150|porsiyon|r
+Lahmacun|265|12|37.5|7|130|adet|r
+Kıymalı pide|259|12.6|34.2|7.5|300|adet|r
+Kaşarlı pide|304|13.3|35.8|12|280|adet|r
+Kuşbaşılı pide|246|14.5|33.2|5.8|305|adet|r
+Karışık pide|310|14.8|34.4|12.3|290|adet|r
+Tantuni dürüm|245|17|19.3|10.6|185|adet|r
+Kumru|278|13.2|27.6|12.9|195|adet|r
+Köfte ekmek|224|14|25.1|7.1|270|adet|r
+Islak hamburger|268|14.7|24.1|12.2|110|adet|r
+Hamburger|306|13.3|34.4|13.3|150|adet|t
+Çizburger|313|14.7|31.4|14.7|160|adet|t
+Tavuk burger, ızgara|198|19.5|13.6|7.1|170|adet|t
+Tavuk burger, çıtır|277|12.7|18.4|17.1|200|adet|t
+Sosisli sandviç|247|10.2|18.4|15.3|100|adet|t
+Pizza, karışık|238|10.5|22.9|11.4|110|dilim|t
+Pizza, margarita|250|10.7|29.8|9.5|85|dilim|t
+Pizza, sebzeli|208|8.6|25.8|7.5|95|dilim|t
+Tost, kaşarlı|332|15.4|32.1|16.2|120|adet|r
+Tost, karışık|349|15.9|28.6|19.3|135|adet|r
+Tost, sucuklu|352|13.5|33.5|18.2|115|adet|r
+Ayvalık tostu|311|12.2|28.1|16.9|210|adet|r
+Soğuk sandviç, peynirli|191|7.9|25.4|6.5|175|adet|r
+Soğuk sandviç, ton balıklı|228|11.7|21.5|10.9|200|adet|t
+Soğuk sandviç, tavuklu|182|10.5|19.2|7|220|adet|t
+Tavuklu wrap|214|12.9|17.7|10|230|adet|t
+Soğan halkası|333|4.8|37.3|19.3|80|8 adet|t
+Suşi, balıklı|158|4.8|33.7|0.2|156|6 adet|t
+Noodle, sebzeli tavuklu|86|9.1|4.3|3.9|300|porsiyon|t
+İçli köfte|276|10.5|25.2|15.8|90|adet|r
+#Salata ve meze
+Çoban salata, yağlı|59|0.8|4.2|4.7|200|porsiyon|r
+Yeşil salata, yağsız|18|1.2|3|0.2|150|porsiyon|t
+Mevsim salata, yağlı|61|1.3|5.2|5.2|150|porsiyon|t
+Ton balıklı salata|70|8|2.5|3.3|280|porsiyon|r
+Tavuklu salata, ızgara|85|11.5|2.4|3.5|310|porsiyon|r
+Tavuklu Sezar salata|150|12.5|3.7|9.5|300|porsiyon|t
+Peynirli salata|125|3.6|3.6|11.7|200|porsiyon|t
+Kinoa salatası|94|2|11.9|4.4|220|porsiyon|r
+Mercimek salatası|114|5.9|14.2|4.3|200|porsiyon|r
+Nohut salatası|115|3.5|15.8|4.5|200|porsiyon|r
+Fasulye piyazı|134|6.1|16.2|5.4|200|porsiyon|r
+Makarna salatası|131|2.7|17.6|5.3|180|porsiyon|t
+Patates salatası|118|1.4|17.5|5|180|porsiyon|r
+Rus salatası|202|2|13.2|16.1|100|porsiyon|r
+Kısır|146|3.7|22.1|5.6|150|porsiyon|r
+Cacık|44|2.1|3.5|2.5|200|kase|r
+Haydari|136|8.4|3.8|9.8|80|porsiyon|r
+Humus|165|7|14|8.8|60|porsiyon|t
+Acılı ezme|71|1.2|6.2|5.1|80|porsiyon|r
+Babagannuş|71|0.8|7.5|5|120|porsiyon|r
+Közlenmiş patlıcan salatası, yoğurtlu|76|1.6|7.8|5|120|porsiyon|r
+Havuç tarator|88|2.4|7.3|5.9|120|porsiyon|r
+Turşu, karışık|19|1.3|4|0.1|60|porsiyon|t
+#Süt ürünleri
+Yoğurt, tam yağlı|61|3.5|4.7|3.3|200|kase|t
+Yoğurt, yarım yağlı|63|5.5|7.2|1.7|200|kase|t
+Yoğurt, yağsız|42|4.2|5.8|0.1|200|kase|t
+Yoğurt, süzme|97|9|4|5|150|kase|y
+Yoğurt, meyveli|99|3.8|16.2|2.2|125|kase|t
+Ayran|34|1.9|2.7|1.7|250|bardak|r
+Süt, tam yağlı|61|3.2|4.8|3.3|200|bardak|t
+Süt, yarım yağlı|47|3.3|4.8|1.6|200|bardak|t
+Süt, yağsız|34|3.5|5|0.1|200|bardak|t
+Süt, laktozsuz yarım yağlı|50|3.5|4.7|1.9|200|bardak|t
+Kakaolu süt|72|3|10.2|1.9|200|kutu|t
+Kefir|60|3.3|4.7|3.2|200|bardak|t
+Badem sütü, şekersiz|15|0.6|0.3|1.2|200|bardak|y
+Soya sütü|43|2.7|5.1|1.6|200|bardak|t
+Yulaf sütü|46|1|7|1.5|200|bardak|y
+Mozzarella|282|20|2|22|50|porsiyon|t
+Parmesan|456|42|4|30|10|yemek kaşığı|y
+#Meyve
+Muz|89|1.1|22.8|0.3|120|adet|t
+Elma|52|0.3|13.8|0.2|180|adet|t
+Armut|58|0.6|15.7|0.1|170|adet|t
+Portakal|47|0.9|11.8|0.1|150|adet|t
+Mandalina|53|0.8|13.3|0.3|80|adet|t
+Greyfurt|42|0.8|10.6|0.2|250|adet|t
+Üzüm|69|0.7|18.1|0.2|150|kase|t
+Karpuz|30|0.6|7.6|0.2|300|dilim|t
+Kavun|34|1.2|8.2|0.1|250|dilim|t
+Çilek|32|0.7|7.7|0.3|150|kase|t
+Kiraz|63|1.5|16.2|0.1|150|kase|t
+Vişne|50|1|12.2|0.3|150|kase|y
+Şeftali|39|1|9.2|0.2|150|adet|t
+Nektarin|44|0.7|10.3|0.3|140|adet|t
+Kayısı|48|1|11.4|0.4|105|3 adet|t
+Erik|45|0.6|12.1|0.3|70|adet|t
+İncir, taze|74|0.6|20|0.2|50|adet|t
+Nar|69|1.3|16.9|0.3|150|yarım|t
+Kivi|61|1.3|14.5|0.5|76|adet|t
+Ananas|51|0.5|13.4|0.1|150|kase|t
+Mango|64|1|17.3|0.3|200|adet|t
+Yaban mersini|57|1.3|14.3|0.4|100|kase|t
+Ahududu|52|1.5|12.3|0.6|100|kase|t
+Böğürtlen|43|1.3|9.2|0.5|100|kase|t
+Dut|43|1.4|9.8|0.4|100|kase|y
+Ayva|57|0.4|15.3|0.1|150|adet|y
+Avokado|160|2|8.5|14.7|100|yarım|t
+Hurma|277|1.8|75|0.2|24|3 adet|t
+Kuru kayısı|241|3.4|62.6|0.5|30|4 adet|t
+Kuru üzüm|297|2.7|78.4|0.3|30|avuç|t
+Kuru incir|255|2.6|65.8|0.8|38|2 adet|t
+Kuru erik|240|4|64|0.4|25|3 adet|t
+Kuru yaban mersini, tatlandırılmış|306|0.3|80.6|1.3|30|avuç|t
+#Sebze
+Domates|18|0.9|3.9|0.2|120|adet|t
+Salatalık|15|0.7|3.6|0.1|120|adet|y
+Biber, yeşil|20|1.2|4.9|0.1|60|adet|t
+Kapya biber|25|1.7|6.7|0.2|80|adet|t
+Havuç|41|1.6|9.8|0.2|60|adet|t
+Marul|17|1.7|3.4|0.2|60|porsiyon|t
+Roka|25|2.6|3.7|0.7|30|avuç|y
+Soğan|41|1|9.8|0|60|adet|t
+Brokoli, haşlanmış|35|2.4|7.2|0.4|150|porsiyon|t
+Karnabahar, haşlanmış|23|1.5|4.5|0.3|150|porsiyon|t
+Kabak, haşlanmış|16|1.1|4.2|0.1|150|porsiyon|t
+Ispanak, haşlanmış|23|3.2|4.2|0.3|150|porsiyon|t
+Taze fasulye, haşlanmış|31|1.4|7|0.1|150|porsiyon|t
+Bezelye, haşlanmış|78|4.7|14.1|0.2|100|porsiyon|t
+Mantar, sote yağsız|26|3.5|3.5|0.4|100|porsiyon|t
+Pancar, haşlanmış|44|2.2|10|0.2|100|porsiyon|t
+Mısır, haşlanmış|96|3.4|21|1.5|150|adet|t
+Izgara sebze|50|1.4|5.9|3.2|200|porsiyon|r
+#Kuruyemiş
+Ceviz|654|15.2|13.7|65.2|20|4 yarım|t
+Badem|579|21.2|21.6|49.9|20|15 adet|t
+Fındık|628|15|16.7|60.8|20|15 adet|t
+Antep fıstığı|560|20|27.5|45|30|avuç|t
+Kaju|569|14.3|31.4|45.7|30|avuç|t
+Yer fıstığı, kavrulmuş|586|24.3|21.6|48.6|30|avuç|t
+Karışık kuruyemiş|589|17.1|25.7|51.4|30|avuç|t
+Ay çekirdeği, içi|591|18.8|25|50|30|avuç|t
+Kabak çekirdeği, içi|540|25.7|17.1|45.7|30|avuç|t
+Leblebi|370|20|58|6|30|avuç|y
+Chia tohumu|486|16.5|42|31|12|yemek kaşığı|y
+Keten tohumu|509|18.2|27.3|36.4|11|yemek kaşığı|t
+#Tatlı ve atıştırmalık
+Baklava|445|5.8|52.2|25.5|60|2 dilim|r
+Kadayıf|368|5.1|47.1|19.1|100|porsiyon|r
+Künefe|347|9.4|40.5|17|150|porsiyon|r
+Tulumba|340|3.5|46|16|60|3 adet|y
+Lokma|330|4|48|14|75|5 adet|y
+Şekerpare|370|4.5|52|16|70|2 adet|y
+Revani|300|5|50|9|100|dilim|y
+Sütlaç|130|3.4|22|3.3|200|kase|t
+Muhallebi|132|2.8|23.6|2.8|200|kase|r
+Kazandibi|164|3.3|30.4|3.1|150|dilim|r
+Supangle|164|4.3|25.8|5.5|180|kase|r
+Aşure|136|2.9|27.8|2.3|200|kase|r
+Güllaç|155|3.1|24.3|5.2|180|porsiyon|r
+İrmik helvası|361|5.4|55.5|13.6|100|porsiyon|r
+Un helvası|416|4.3|60.1|18.2|80|porsiyon|r
+Tahin helvası|502|8.8|57.6|28.3|30|dilim|r
+Lokum|397|0|100|0|30|2 adet|t
+Kabak tatlısı|146|1.3|30.9|2.7|150|porsiyon|r
+Trileçe|230|5|33|8.5|150|dilim|y
+Cheesecake|321|6|26|23|110|dilim|t
+Tiramisu|290|5|28|17|120|porsiyon|y
+Çikolatalı pasta|374|3.7|61.5|14.7|110|dilim|t
+Brownie|467|5.6|50|27.8|60|adet|t
+Kek, sade|430|5.5|46.2|25.3|60|dilim|t
+Muzlu kek|327|5|55|10|60|dilim|t
+Muffin, çikolatalı|324|7.1|46.9|12.4|100|adet|t
+Kurabiye, çikolata parçalı|490|5|65|25|20|2 adet|t
+Donut|403|6.7|45|23.3|60|adet|t
+Bisküvi, sade|440|7|73|13.5|25|4 adet|t
+Bisküvi, kremalı|465|5|70|20|30|3 adet|t
+Yulaflı kurabiye|447|6.7|66.7|16.7|30|2 adet|t
+Kraker|500|8.3|58.3|25|25|8 adet|t
+Çikolata, sütlü|535|7.7|59|29.7|25|parça|t
+Bitter çikolata|580|7.8|46|40|25|parça|y
+Çikolatalı gofret|519|7.1|64.3|26.2|40|adet|t
+Karamelli çikolatalı bar|422|5.2|72.4|15.5|50|adet|t
+Tahıl barı|454|7.1|64.3|21.4|28|adet|t
+Dondurma|207|3.5|23.6|11|100|2 top|t
+Dondurma, külahta|177|4.7|28.7|4.7|150|adet|t
+Meyveli buz|72|0|18.7|0|75|adet|t
+Patates cipsi|536|7|53|34.6|40|küçük paket|t
+Mısır cipsi|498|6.4|61.7|25.5|40|küçük paket|t
+Patlamış mısır, sade|400|12.5|87.5|3.8|25|kase|t
+Patlamış mısır, yağlı|483|8.3|58.3|25|25|kase|t
+Çubuk kraker|380|10|80|2|40|paket|t
+Çay şekeri|400|0|100|0|3|küp|t
+#İçecek
+Su|0|0|0|0|200|bardak|y
+Maden suyu, sade|0|0|0|0|200|şişe|y
+Çay, şekersiz|1|0|0.2|0|100|bardak|y
+Türk kahvesi, sade|5|0.3|0.8|0|65|fincan|y
+Filtre kahve, sade|2|0.1|0.6|0|200|fincan|t
+Latte|48|2.5|3.7|2.5|300|bardak|r
+Cappuccino|36|1.9|2.8|1.9|250|bardak|r
+Hazır kahve, 3'ü 1 arada|45|0.4|7.8|1.4|180|fincan|y
+Sıcak çikolata|77|3.4|10.6|2.3|250|bardak|t
+Sahlep|97|2.8|14.9|2.8|200|fincan|r
+Boza|105|1|25|0.3|200|bardak|y
+Şalgam suyu|10|0.4|2|0|250|bardak|y
+Kola|42|0|10.6|0|330|kutu|t
+Kola, şekersiz|1|0|0.1|0|330|kutu|y
+Gazoz|40|0|10|0|250|şişe|y
+Limonata|45|0.1|11.5|0|250|bardak|y
+Soğuk çay, şekerli|30|0|7.4|0|330|kutu|y
+Enerji içeceği|45|0|11|0|250|kutu|y
+Meyve suyu|46|0.4|11|0.1|200|bardak|t
+Portakal suyu, taze sıkılmış|45|0.8|10.5|0.2|200|bardak|t
+Nar suyu|56|0|15.6|0|200|bardak|t
+Şeftali nektarı|56|0.2|14.3|0.1|200|kutu|t
+Bira|41|0.3|3.7|0|500|büyük|t
+Şarap, kırmızı|72|0.1|1.9|0|150|kadeh|t
+Rakı|235|0|0|0|40|tek|y
+#Sporcu
+Whey protein tozu|390|78|8|5.5|30|ölçek|y
+Whey izole protein tozu|370|88|2|1.2|30|ölçek|y
+Kazein protein tozu|365|80|6|2|30|ölçek|y
+Bitkisel protein tozu|385|74|9|6|30|ölçek|y
+Gainer tozu|385|22|70|3|100|porsiyon|y
+Kreatin|0|0|0|0|5|ölçek|y
+Protein bar|360|33|36|11|60|adet|y
+Protein puding|75|10|6|1.5|200|kase|y
+Proteinli süt içeceği|60|8|5|0.8|330|şişe|y
+Proteinli yoğurt|65|10|4|0.8|200|kase|y
+Sporcu içeceği|25|0|6|0|500|şişe|y
+Muzlu protein shake|94|8.4|9.7|2.5|380|bardak|r
+#Yağ, sos, diğer
+Zeytinyağı|884|0|0|100|10|yemek kaşığı|y
+Ayçiçek yağı|884|0|0|100|10|yemek kaşığı|y
+Mayonez|707|0.7|0.7|78.6|15|yemek kaşığı|t
+Mayonez, light|330|0.8|10|32|15|yemek kaşığı|y
+Ketçap|101|1|27|0.1|15|yemek kaşığı|y
+Hardal|60|3.7|5.8|3.3|10|tatlı kaşığı|y
+Domates salçası|82|4.3|18.9|0.5|20|yemek kaşığı|y
+Barbekü sosu|170|0.8|40|0.6|20|yemek kaşığı|y
+Nar ekşisi|270|0.3|67|0|10|tatlı kaşığı|y
+Krema, sıvı|327|2|2.7|33.3|15|yemek kaşığı|t`.split('\n').forEach(l=>{if(l[0]==='#')return CATS.push(l.slice(1));const[n,k,p,c,f,g,u,s]=l.split('|');FOOD.push({n,k:+k,p:+p,c:+c,f:+f,g:+g,u,s,q:flat(n),t:CATS.length-1})});
+const SRC={t:'Değerler resmi besin tablosundan.',r:'Değerler tipik bir ev tarifinden hesaplandı. Yağı ve porsiyonu seninkinden farklı olabilir.',y:'Değerler yaklaşık. Paketliyse etiketindekini “Kendin yaz” ile gir.'};
+let cat=null; // yemek eklerken seçili kategori
 let fday=null,fa=null,kEdit=false; // bakılan gün (boşsa bugün), açık ekleme ekranı, hesap formu
 const by=(x,g)=>({kcal:Math.round(x.k*g/100),p:+(x.p*g/100).toFixed(1),c:+(x.c*g/100).toFixed(1),f:+(x.f*g/100).toFixed(1)});
 const line=o=>`${o.g?kgf(o.g)+' g, ':''}${kc(o.kcal)} kcal${o.p?', '+fmt(o.p)+' g protein':''}`;
 const recent=()=>[...new Map([...S.ogun].sort((a,b)=>(a.ts||0)-(b.ts||0)).map(o=>[flat(o.name),o])).values()].sort((a,b)=>(b.ts||0)-(a.ts||0));
 function hits(){
  const q=flat(F['q-ara']||''),ws=q.split(/\s+/).filter(Boolean),ok=t=>ws.every(w=>t.includes(w)),rc=recent().filter(o=>ok(flat(o.name))).slice(0,q?5:10);
- const fs=FOOD.map((x,i)=>({x,i})).filter(({x})=>ok(x.q)).sort((a,b)=>q?(b.x.q.startsWith(q)-a.x.q.startsWith(q)):0);
- return(rc.length?`<h3 style="margin-top:20px">Son yediklerin</h3>${rc.map(o=>`<div class="item"><div class="x"><b>${esc(o.name)}</b><p class="soft sm">${line(o)}</p></div><button data-a="again" data-id="${esc(o.id)}" aria-label="${esc(o.name)} ekle">Ekle</button></div>`).join('')}`:'')
- +(fs.length?`<h3 style="margin:20px 0 4px">Yiyecekler</h3>${fs.map(({x,i})=>`<button class="opt" data-a="food" data-i="${i}"><b>${esc(x.n)}</b><br><span class="soft sm">${x.u} (${x.g} g): ${kc(x.k*x.g/100)} kcal</span></button>`).join('')}`:rc.length?'':'<p class="soft" style="margin-top:16px">Listede bulunamadı. Paketin üstündeki değerlerle kendin yazabilirsin.</p>')}
+ const rank=x=>x.q.startsWith(q)?0:x.q.split(/[ ,(]+/).some(w=>w.startsWith(ws[0]))?1:2;
+ const fs=!q&&cat==null?[]:FOOD.map((x,i)=>({x,i})).filter(({x})=>q?ok(x.q):x.t===cat).sort((a,b)=>q?rank(a.x)-rank(b.x)||a.x.n.length-b.x.n.length:0),top=fs.slice(0,60);
+ const rl=rc.length&&(q||cat==null)?`<h3 style="margin-top:20px">Son yediklerin</h3>${rc.map(o=>`<div class="item"><div class="x"><b>${esc(o.name)}</b><p class="soft sm">${line(o)}</p></div><button data-a="again" data-id="${esc(o.id)}" aria-label="${esc(o.name)} ekle">Ekle</button></div>`).join('')}`:'';
+ return(q?'':`<div class="pick" style="margin-top:16px">${CATS.map((c,i)=>`<button class="sm" data-a="cat" data-i="${i}" aria-pressed="${cat===i}">${c}</button>`).join('')}</div>`)+rl
+ +(top.length?`<h3 id="flist" style="margin:20px 0 4px">${q?'Yiyecekler':CATS[cat]}</h3>${top.map(({x,i})=>`<button class="opt" data-a="food" data-i="${i}"><b>${esc(x.n)}</b><br><span class="soft sm">${x.u} (${x.g} g): ${kc(x.k*x.g/100)} kcal</span></button>`).join('')}${fs.length>60?'<p class="soft sm" style="margin-top:12px">Daha fazlası için aramayı daralt.</p>':''}`:q&&!rl?'<p class="soft" style="margin-top:16px">Listede bulunamadı. “Kendin yaz” ile paketin üstündeki değerleri girebilirsin.</p>':'')}
 const slotName=()=>slots(fa.day).find(x=>x.i===fa.slot)?.n||'Öğün';
 const amount=()=>{const g=num(F['q-g']);return g>0&&g<=3000?g:null};
 const live4=()=>{const g=amount();if(!g)return'Miktarı gram olarak yaz.';const b=by(FOOD[fa.food],g);return`<b>${kc(b.kcal)} kcal</b>, ${fmt(b.p)} g protein, ${fmt(b.c)} g karbonhidrat, ${fmt(b.f)} g yağ`};
@@ -364,7 +758,19 @@ Menemen ve lor|Menemen=1,1.5|Lor peyniri=1,2|Ekmek, tam buğday=1,2,3,4
 Peynirli omlet|Omlet, sade=1,1.5|Kaşar peyniri=1|Ekmek, tam buğday=1,2,3|Salatalık=1
 Tost ve yumurta|Tost, kaşarlı=1|Yumurta, haşlanmış=1,2|Domates=1
 Fıstık ezmeli yulaf|Yulaf ezmesi, kuru=1,1.5,2|Fıstık ezmesi=1,1.5,2|Muz=1
-Hindi ve patates tabağı|Hindi göğsü, pişmiş=0.5,1|Patates, haşlanmış=1,2|Avokado=0.5,1|Domates=1`,
+Hindi ve patates tabağı|Hindi göğsü, pişmiş=0.5,1|Patates, haşlanmış=1,2|Avokado=0.5,1|Domates=1
+Yumurta ve avokado|Yumurta, haşlanmış=2,3|Avokado=0.5,1|Ekmek, tam buğday=1,2,3|Domates=1
+Kaşarlı menemen|Menemen, kaşarlı=1,1.5|Ekmek, tam buğday=1,2,3
+Yulaflı muzlu pankek|Yulaflı muzlu pankek=1,1.5|Yoğurt, süzme=0.5,1|Çilek=0.5,1
+Sütlü yulaf lapası|Yulaf lapası, sütlü=1,1.5|Elma=1|Ceviz=1
+Çılbır|Çılbır=1|Ekmek, tam buğday=1,2,3|Domates=1
+Peynirli gözleme|Gözleme, peynirli=0.5,1|Ayran=1|Domates=1
+Hindi fümeli sandviç|Ekmek, çok tahıllı=2,3,4|Hindi füme=1,2|Kaşar peyniri=1|Domates=1
+Müsli kasesi|Müsli=1,1.5,2|Yoğurt, yarım yağlı=1|Yaban mersini=1
+Sebzeli omlet|Omlet, sebzeli=1,1.5|Ekmek, tam buğday=1,2,3|Beyaz peynir, tam yağlı=1
+Sahanda yumurta tabağı|Yumurta, sahanda yağlı=2,3|Beyaz peynir, yarım yağlı=1|Ekmek, tam buğday=1,2,3|Salatalık=1
+Simit ve peynir|Simit=1|Beyaz peynir, tam yağlı=1,2|Domates=1
+Lorlu omlet|Çırpılmış yumurta=1|Lor peyniri=1,2|Ekmek, tam buğday=1,2,3|Biber, yeşil=1`,
  ana:`Tavuk ve bulgur|Tavuk göğsü, ızgara=1,1.5|Bulgur pilavı=1,1.5,2|Çoban salata, yağlı=1
 Izgara köfte tabağı|Izgara köfte=1,1.5|Bulgur pilavı=0.5,1,1.5|Çoban salata, yağlı=1
 Kuru fasulye ve pilav|Kuru fasulye yemeği=1,1.5|Pirinç pilavı=0.5,1,1.5|Yoğurt, tam yağlı=1
@@ -374,34 +780,110 @@ Kıymalı makarna|Makarna, kıymalı soslu=1,1.5|Yoğurt, tam yağlı=1|Yeşil s
 Nohut ve bulgur|Nohut yemeği=1,1.5|Bulgur pilavı=0.5,1,1.5|Cacık=1
 Levrek ve patates|Levrek, ızgara=1,1.5|Patates, haşlanmış=1,2,3|Çoban salata, yağlı=1
 Tavuk but, pirinç, brokoli|Tavuk but, derisiz pişmiş=1,1.5|Pirinç, sade haşlanmış=1,1.5,2|Brokoli, haşlanmış=1
-Karnıyarık ve pilav|Karnıyarık=1,1.5|Pirinç pilavı=0.5,1,1.5|Yoğurt, tam yağlı=1`,
+Karnıyarık ve pilav|Karnıyarık=1,1.5|Pirinç pilavı=0.5,1,1.5|Yoğurt, tam yağlı=1
+Tavuk sote ve pilav|Tavuk sote=1,1.5|Pirinç pilavı=0.5,1,1.5|Cacık=1
+Hindi sote ve bulgur|Hindi sote=1,1.5|Bulgur pilavı=1,1.5,2|Yeşil salata, yağsız=1
+Biftek ve fırın patates|Dana biftek, yağsız=1,1.5|Patates, fırında=1,1.5,2|Mevsim salata, yağlı=1
+Fırında tavuk ve patates|Fırında tavuk ve patates=1,1.5|Yeşil salata, yağsız=1|Yoğurt, tam yağlı=1
+Izgara tavuk ve kinoa|Tavuk pirzola, ızgara=1,1.5|Kinoa, haşlanmış=1,1.5,2|Izgara sebze=1
+Etli taze fasulye|Etli taze fasulye=1,1.5|Pirinç pilavı=0.5,1,1.5|Yoğurt, tam yağlı=1
+Etli kuru fasulye|Etli kuru fasulye=1,1.5|Bulgur pilavı=0.5,1,1.5|Turşu, karışık=1
+Etli nohut ve pilav|Etli nohut=1,1.5|Pirinç pilavı=0.5,1,1.5|Turşu, karışık=1
+Yeşil mercimek ve bulgur|Yeşil mercimek yemeği=1,1.5|Bulgur pilavı=0.5,1,1.5|Yoğurt, tam yağlı=1
+Kıymalı ıspanak|Kıymalı ıspanak=1,1.5|Yoğurt, tam yağlı=1|Ekmek, tam buğday=1,2,3
+İzmir köfte ve pilav|İzmir köfte=1|Pirinç pilavı=0.5,1,1.5|Yeşil salata, yağsız=1
+Tas kebabı ve pilav|Tas kebabı=1,1.5|Pirinç pilavı=0.5,1,1.5|Yeşil salata, yağsız=1
+Orman kebabı ve bulgur|Orman kebabı=1,1.5|Bulgur pilavı=0.5,1,1.5|Cacık=1
+Musakka ve pilav|Musakka=1|Pirinç pilavı=0.5,1,1.5|Cacık=1
+Etli biber dolması|Biber dolması, etli=1,1.5|Yoğurt, tam yağlı=1|Ekmek, tam buğday=1,2,3
+Etli lahana sarması|Lahana sarması, etli=1,1.5|Yoğurt, tam yağlı=1|Ekmek, tam buğday=1,2
+Kuzu but ve bulgur|Kuzu but, fırında=0.5,1|Bulgur pilavı=1,1.5,2|Mevsim salata, yağlı=1
+Kuzu şiş ve bulgur|Kuzu şiş=0.5,1|Bulgur pilavı=1,1.5,2|Çoban salata, yağlı=1
+Adana kebap tabağı|Adana kebap, yalnız et=0.5,1|Bulgur pilavı=0.5,1,1.5|Çoban salata, yağlı=1
+Tavuk güveç ve pilav|Tavuk güveç=1,1.5|Pirinç, sade haşlanmış=0.5,1,1.5|Cacık=1
+Körili tavuk ve esmer pirinç|Tavuk köri=0.5,1|Esmer pirinç, haşlanmış=1,1.5,2|Yeşil salata, yağsız=1
+Tavuklu makarna|Makarna, tavuklu=1,1.5|Mevsim salata, yağlı=1
+Ton balıklı makarna|Makarna, ton balıklı=1,1.5|Yeşil salata, yağsız=1
+Yoğurtlu mantı|Mantı, yoğurtlu=1,1.5|Yeşil salata, yağsız=1
+Çipura ve patates|Çipura, ızgara=1|Patates, fırında=1,1.5,2|Mevsim salata, yağlı=1
+Fırında hamsi ve bulgur|Hamsi, fırında=1,1.5|Bulgur, sade haşlanmış=0.5,1,1.5|Yeşil salata, yağsız=1
+Alabalık ve sebze|Alabalık, fırında=1|Patates, haşlanmış=1,2,3|Izgara sebze=1
+Karides ve kuskus|Karides, haşlanmış=1,1.5,2|Kuskus, haşlanmış=1,1.5,2|Çoban salata, yağlı=1
+Etli bezelye ve pilav|Bezelye yemeği, etli=1,1.5|Pirinç pilavı=0.5,1,1.5|Yoğurt, tam yağlı=1
+Tatlı patates ve hindi|Hindi göğsü, pişmiş=1,1.5|Tatlı patates, fırında=1,2|Brokoli, haşlanmış=1
+Tofu ve kinoa|Tofu=1,2|Kinoa, haşlanmış=1,1.5,2|Izgara sebze=1`,
  mola:`Ton balıklı sandviç|Ton balığı, süzülmüş=1,1.5|Ekmek, tam buğday=2,3,4|Domates=1|Ayran=1
 Evden tavuklu kap|Tavuk göğsü, ızgara=0.5,1,1.5|Bulgur pilavı=1,1.5,2|Yeşil salata, yağsız=1
 Çorba, ekmek, yoğurt|Mercimek çorbası=1,1.5|Ekmek, tam buğday=1,2,3|Yoğurt, süzme=1,1.5
 Hindili lavaş|Lavaş=1,2|Hindi göğsü, pişmiş=0.5,1|Kaşar peyniri=1|Salatalık=1
 Dışarıdaysan tavuk dürüm|Tavuk döner dürüm=1,1.5|Ayran=1
 Köfte ekmek|Izgara köfte=0.5,1|Ekmek, tam buğday=2,3,4|Domates=1
-Evden nohut ve pirinç|Nohut yemeği=1,1.5|Pirinç, sade haşlanmış=0.5,1,1.5|Salatalık=1`,
+Evden nohut ve pirinç|Nohut yemeği=1,1.5|Pirinç, sade haşlanmış=0.5,1,1.5|Salatalık=1
+Tavuklu nohutlu pilav|Tavuklu pilav=1,1.5|Yeşil salata, yağsız=1|Ayran=1
+Tavuklu wrap|Tavuklu wrap=1|Ayran=1
+Ton balıklı salata|Ton balıklı salata=1,1.5|Ekmek, tam buğday=1,2,3
+Tavuklu salata|Tavuklu salata, ızgara=1,1.5|Ekmek, tam buğday=1,2,3
+Mercimek köftesi ve ayran|Mercimek köftesi=1,1.5,2|Yeşil salata, yağsız=1|Ayran=1
+Evden köfte ve makarna|Köfte, az yağlı ev yapımı=0.5,1|Makarna, sade haşlanmış=1,1.5|Domates=1
+Evden tavuklu makarna|Makarna, tavuklu=1,1.5|Salatalık=1
+Peynirli sandviç ve yumurta|Soğuk sandviç, peynirli=1|Yumurta, haşlanmış=1,2|Elma=1
+Kinoa salatası ve tavuk|Kinoa salatası=1,1.5|Tavuk göğsü, haşlanmış=0.5,1
+Nohut salatası ve ton balığı|Nohut salatası=1,1.5|Ton balığı, süzülmüş=1|Ekmek, tam buğday=1,2
+Dışarıdaysan pilav üstü tavuk|Pilav üstü tavuk döner=1,1.5|Ayran=1
+Dışarıdaysan lahmacun|Lahmacun=1,2,3|Ayran=1|Yeşil salata, yağsız=1
+Dışarıdaysan tavuk şiş dürüm|Tavuk şiş dürüm=1,1.5|Ayran=1
+Dışarıdaysan ızgara tavuk burger|Tavuk burger, ızgara=1,1.5|Yeşil salata, yağsız=1|Ayran=1
+Dışarıdaysan çorba ve pide|Ezogelin çorbası=1|Kıymalı pide=0.5,1|Ayran=1
+Dışarıdaysan esnaf lokantası|Kuru fasulye yemeği=1|Pirinç pilavı=0.5,1,1.5|Cacık=1`,
  gece:`Çorba, ekmek, yoğurt|Mercimek çorbası=1,1.5|Ekmek, tam buğday=1,2,3|Yoğurt, süzme=1,1.5
 Hindili lavaş|Lavaş=1,2|Hindi göğsü, pişmiş=0.5,1|Salatalık=1
 Ton balıklı sandviç|Ton balığı, süzülmüş=1,1.5|Ekmek, tam buğday=2,3,4|Domates=1
 Yoğurt, yulaf, muz|Yoğurt, süzme=1,1.5|Yulaf ezmesi, kuru=1,1.5|Muz=1
 Yumurtalı sandviç|Yumurta, haşlanmış=2,3|Ekmek, tam buğday=2,3|Beyaz peynir, tam yağlı=1|Domates=1
-Tavuk ve pirinç|Tavuk göğsü, ızgara=0.5,1|Pirinç, sade haşlanmış=0.5,1,1.5|Yeşil salata, yağsız=1`,
+Tavuk ve pirinç|Tavuk göğsü, ızgara=0.5,1|Pirinç, sade haşlanmış=0.5,1,1.5|Yeşil salata, yağsız=1
+Tavuklu sandviç|Ekmek, tam buğday=2,3|Tavuk göğsü, haşlanmış=0.5,1|Domates=1|Marul=1
+Yulaf lapası ve muz|Yulaf lapası, sütlü=1,1.5|Muz=1
+Ton balıklı salata|Ton balıklı salata=1|Ekmek, tam buğday=1,2,3
+Tavuk suyu çorba|Tavuk suyu çorba=1,1.5|Ekmek, tam buğday=1,2,3|Yoğurt, yarım yağlı=1
+Mercimek salatası ve yumurta|Mercimek salatası=1|Yumurta, haşlanmış=1,2|Ekmek, tam buğday=1,2
+Sebze çorbası ve peynirli ekmek|Sebze çorbası=1|Ekmek, tam buğday=1,2,3|Lor peyniri=1,2
+Hindi ve patates|Hindi göğsü, pişmiş=0.5,1|Patates, haşlanmış=1,2|Salatalık=1
+Kinoa salatası ve hindi|Kinoa salatası=1,1.5|Hindi füme=1,2`,
  hafif:`Yoğurt, muz, yulaf|Yoğurt, tam yağlı=1,1.5|Muz=1|Yulaf ezmesi, kuru=0.5,1
 Sütlü yulaf|Süt, yarım yağlı=1,1.5|Yulaf ezmesi, kuru=0.5,1,1.5
 Yumurta ve ekmek|Yumurta, haşlanmış=1,2|Ekmek, tam buğday=1,2|Salatalık=1
 Lor ve domates|Lor peyniri=1,2,3|Ekmek, tam buğday=1,2|Domates=1
 Bir kase çorba|Mercimek çorbası=1|Ekmek, tam buğday=1,2
 Muz ve badem|Muz=1|Badem=0.5,1,1.5
-Hindi ve patates|Hindi göğsü, pişmiş=0.5|Patates, haşlanmış=0.5,1|Domates=1`,
+Hindi ve patates|Hindi göğsü, pişmiş=0.5|Patates, haşlanmış=0.5,1|Domates=1
+Kefir ve muz|Kefir=1,1.5|Muz=1
+Yayla çorbası|Yayla çorbası=1|Ekmek, tam buğday=1,2
+Sebze çorbası|Sebze çorbası=1|Ekmek, tam buğday=1,2
+Sıcak süt ve bal|Süt, yarım yağlı=1,1.5|Bal=0.5,1|Badem=0.5,1
+Peynirli ekmek|Ekmek, tam buğday=1,2|Beyaz peynir, yarım yağlı=1|Salatalık=1
+Süzme yoğurt ve çilek|Yoğurt, süzme=1|Çilek=1|Bal=0.5,1
+Müsli ve süt|Müsli=0.5,1|Süt, yarım yağlı=1
+Elma ve fıstık ezmesi|Elma=1|Fıstık ezmesi=0.5,1,1.5
+Hindili ekmek|Ekmek, tam buğday=1,2|Hindi füme=1,2|Domates=1`,
  ara:`Muz ve badem|Muz=1|Badem=0.5,1,1.5,2
 Yoğurt, elma, ceviz|Yoğurt, süzme=1,1.5|Elma=1|Ceviz=0.5,1
 Whey ve muz|Whey protein tozu=1|Muz=1|Yulaf ezmesi, kuru=0.5,1
 Fıstık ezmeli ekmek|Ekmek, tam buğday=1,2,3|Fıstık ezmesi=1,1.5|Muz=1
 Simit ve ayran|Simit=0.5,1|Ayran=1
 Kefir ve hurma|Kefir=1,1.5|Hurma=1,2,3
-Yumurta, ekmek, elma|Yumurta, haşlanmış=1,2|Ekmek, tam buğday=1,2|Elma=1`};
+Yumurta, ekmek, elma|Yumurta, haşlanmış=1,2|Ekmek, tam buğday=1,2|Elma=1
+Muzlu protein shake|Muzlu protein shake=0.5,1
+Protein bar ve elma|Protein bar=1|Elma=1
+Proteinli yoğurt ve meyve|Proteinli yoğurt=1|Yaban mersini=1|Granola=0.5,1
+Pirinç patlağı ve fıstık ezmesi|Pirinç patlağı=2,3,4|Fıstık ezmesi=1,1.5|Muz=0.5,1
+Leblebi ve ayran|Leblebi=1,1.5|Ayran=1
+Kuru meyve ve kuruyemiş|Kuru kayısı=1|Badem=1,1.5|Süt, yarım yağlı=1
+Hindili lavaş|Lavaş=0.5,1|Hindi füme=1,2|Salatalık=1
+Lorlu ekmek ve domates|Ekmek, tam buğday=1,2|Lor peyniri=1,2|Domates=1
+Humus ve havuç|Humus=1|Havuç=1,2|Ekmek, tam buğday=1,2
+Süt ve kuru incir|Süt, yarım yağlı=1,1.5|Kuru incir=0.5,1|Ceviz=0.5,1
+Portakal ve fındık|Portakal=1|Fındık=0.5,1,1.5
+Yoğurt ve granola|Yoğurt, yarım yağlı=1|Granola=0.5,1,1.5|Çilek=0.5,1`};
 const DISH=Object.fromEntries(Object.entries(MENU).map(([k,v])=>[k,v.split('\n').map(l=>{const[n,...x]=l.split('|');return{n,x:x.map(y=>{const[a,b]=y.split('=');return{f:FOOD.find(z=>z.n===a),o:b.split(',').map(Number)}})}})]));
 // [öğün türü, ipucu], sıra MEAL ile aynı
 const TIP={
@@ -412,8 +894,10 @@ const TIP={
  H:[['kahvalti','Güne proteinle başla.'],['ana','Bugünün en büyük öğünü bu olsun.'],['ana','Vardiyadan önce uyuyacaksan yatmadan en az iki saat önce bitir.']],
  N:[['kahvalti','Güne proteinle başla.'],['ana','Protein, sebze ve doyurucu bir tahıl.'],['ara','Akşama kadar tok tutacak küçük bir öğün.'],['ana','Sebzeyi ve proteini tamamla.']],
  P:['ara','Vardiyaya aç başlama ama az ve hafif ye.']};
-const NOT={sut:['Süt ürünleri',/peynir|yoğurt|ayran|cacık|süt|kefir|whey|tost|omlet|çorba|dürüm|pirinç pilavı/],yumurta:['Yumurta',/yumurta|omlet|menemen|köfte/],balik:['Balık',/somon|ton bal|levrek/],yemis:['Kuruyemiş ve fıstık',/ceviz|badem|fıstık/],
- gluten:['Buğday ve gluten',/ekmek|lavaş|bulgur|makarna|tost|dürüm|simit|yulaf|çorba|köfte|pirinç pilavı/],et:['Kırmızı et',/köfte|et sote|kıyma|karnıyarık/],tavuk:['Tavuk ve hindi',/tavuk|hindi/],bakla:['Baklagil',/fasulye|nohut|mercimek/]};
+const NOT={sut:['Süt ürünleri',/peynir|kaşar|yoğurt|ayran|cacık|süt|kefir|whey|tost|omlet|çırpılmış|çılbır|çorba|dürüm|wrap|burger|pilav üstü|(pirinç|tavuklu) pilav|musakka|mantı|köri|pankek|granola|müsli|protein|makarna, tavuklu|tavuklu wrap|gözleme|pide/],
+ yumurta:['Yumurta',/yumurta|omlet|menemen|köfte(?!si)|çılbır|pankek|mantı|wrap|burger|yayla/],balik:['Balık ve deniz ürünü',/somon|ton bal|levrek|çipura|hamsi|alabalık|karides/],yemis:['Kuruyemiş ve fıstık',/ceviz|badem|fıstık|fındık|granola|müsli|protein bar/],
+ gluten:['Buğday ve gluten',/ekmek|lavaş|bulgur|makarna|kuskus|mantı|tost|dürüm|wrap|burger|simit|yulaf|müsli|granola|çorba|köfte|pirinç pilavı|sandviç|gözleme|pide|lahmacun|pankek|protein bar|pilav üstü|köri/],
+ et:['Kırmızı et',/köfte(?!si)|dana|kuzu|kebap|kebabı|et sote|etli|kıyma|karnıyarık|musakka|mantı|lahmacun/],tavuk:['Tavuk ve hindi',/tavuk|hindi/],bakla:['Baklagil',/fasulye|nohut|mercimek|ezogelin|humus|leblebi|tofu|tavuklu pilav/]};
 const noList=()=>S.profile.no||[];
 const banned=x=>noList().some(n=>NOT[n]?NOT[n][1].test(low(x.n)):n===x.n);
 const kind=(c,i)=>TIP[c][i]||TIP.P;
@@ -446,9 +930,9 @@ function nextMeal(){ // Bugün ekranı: sıradaki boş öğün
 function adder(){
  if(fa.sug)return suggest();
  const sub=fa.food!=null||fa.man,top=head(sub?fa.man?'Kendin yaz':esc(FOOD[fa.food].n):'Yemek ekle',`${esc(slotName())}, ${esc(say(fa.day))}`,`<button class="round" data-a="${sub?'addback':'addno'}" aria-label="${sub?'Geri':'Kapat'}">${sub?chev(-1):'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>`)+SH,e=err?`<p class="err" role="alert">${esc(err)}</p>`:'';
- if(fa.food!=null){const x=FOOD[fa.food];return`${top}<section><form data-f="food"><div class="pick">${[.5,1,1.5,2,3].map(n=>`<button type="button" data-a="por" data-n="${n}" aria-pressed="${amount()===x.g*n}">${kgf(n)} × ${esc(x.u)}</button>`).join('')}</div><label>Miktar (gram)<input id="q-g" inputmode="decimal" autocomplete="off" value="${f('q-g')}"></label><p id="q-live" style="margin-top:14px" aria-live="polite">${live4()}</p>${e}<button class="main wide" style="margin-top:16px">Ekle</button></form></section>`+END}
+ if(fa.food!=null){const x=FOOD[fa.food];return`${top}<section><form data-f="food"><div class="pick">${[.5,1,1.5,2,3].map(n=>`<button type="button" data-a="por" data-n="${n}" aria-pressed="${amount()===x.g*n}">${kgf(n)} × ${esc(x.u)}</button>`).join('')}</div><label>Miktar (gram)<input id="q-g" inputmode="decimal" autocomplete="off" value="${f('q-g')}"></label><p id="q-live" style="margin-top:14px" aria-live="polite">${live4()}</p><p class="soft sm" style="margin-top:6px">${SRC[x.s]}</p>${e}<button class="main wide" style="margin-top:16px">Ekle</button></form></section>`+END}
  if(fa.man)return`${top}<section><form data-f="man"><label>Ne yedin?<input id="q-name" autocomplete="off" maxlength="80" value="${f('q-name')}"></label><div class="two" style="margin-top:12px"><label>Kalori (kcal)<input id="q-kcal" inputmode="decimal" autocomplete="off" value="${f('q-kcal')}"></label><label>Protein (g), istersen<input id="q-p" inputmode="decimal" autocomplete="off" value="${f('q-p')}"></label><label>Karbonhidrat (g), istersen<input id="q-c" inputmode="decimal" autocomplete="off" value="${f('q-c')}"></label><label>Yağ (g), istersen<input id="q-f" inputmode="decimal" autocomplete="off" value="${f('q-f')}"></label></div><p class="soft sm" style="margin-top:10px">Paketteki değer 100 gram içinse, yediğin miktara göre hesaplayıp yaz.</p>${e}<button class="main wide" style="margin-top:14px">Ekle</button></form></section>`+END;
- return`${top}<section><label>Ara<input id="q-ara" type="search" autocomplete="off" placeholder="örneğin pilav" value="${f('q-ara')}"></label><button class="wide" style="margin-top:12px" data-a="man">Kendin yaz</button><div id="hits">${hits()}</div><p class="soft sm" style="margin-top:16px">Listedeki değerler yaklaşıktır. Ev yemeklerinde yağ miktarı sonucu çok değiştirir.</p></section>`+END}
+ return`${top}<section><label>Ara<input id="q-ara" type="search" autocomplete="off" placeholder="${FOOD.length} yiyecek içinde ara" value="${f('q-ara')}"></label><button class="wide" style="margin-top:12px" data-a="man">Kendin yaz</button><div id="hits">${hits()}</div><p class="soft sm" style="margin-top:16px">Temel yiyeceklerin değerleri Kanada Sağlık Bakanlığı’nın besin tablosundan (Open Government Licence – Canada), ev yemekleri bu malzemelerle tariften hesaplandı. Yağ miktarı sonucu çok değiştirir.</p></section>`+END}
 function calc(){
  const k=S.profile.k||{},l=meas().filter(m=>m.kg).pop(),cm=lastH(),o=(v,t,c)=>`<option value="${v}"${String(v)===String(c)?' selected':''}>${t}</option>`,g=(id,d)=>F[id]??d;
  return`<section id="hesap"><h2>Günlük ihtiyacını hesapla</h2><form data-f="calc"><div class="two"><label>Cinsiyet<select id="k-sex">${o('','Seç',g('k-sex',k.sex||''))}${o('E','Erkek',g('k-sex',k.sex))}${o('K','Kadın',g('k-sex',k.sex))}</select></label><label>Doğum yılı<input id="k-by" inputmode="numeric" autocomplete="off" maxlength="4" value="${f('k-by',k.by||'')}"></label><label>Kilo (kg)<input id="k-kg" inputmode="decimal" autocomplete="off" value="${f('k-kg',l?kgf(l.kg):'')}"></label><label>Boy (cm)<input id="k-cm" inputmode="decimal" autocomplete="off" value="${f('k-cm',cm?fmt(cm):'')}"></label></div>
@@ -680,7 +1164,7 @@ function charts(){
  draw('c2',rows.map(r=>{const b=r.s.reduce((m,x)=>kg?((x.kg||0)>(m.kg||0)||(x.kg||0)===(m.kg||0)&&x.reps>m.reps?x:m):(x.reps>m.reps?x:m));return{d:r.d,v:kg?b.kg||0:b.reps,t:b.kg?kgf(b.kg)+' kg × '+b.reps:b.reps+' tekrar'}}),kg?'kg':'tekrar');
 }
 let late=false;
-function closeAdd(){fa=null;for(const k in F)if(k[0]==='q')delete F[k]}
+function closeAdd(){fa=null;cat=null;for(const k in F)if(k[0]==='q')delete F[k]}
 function render(){late=false;root0.dataset.sky=shift(today);const yaz=()=>$('tema').content=getComputedStyle(root0).getPropertyValue('--k1').trim();app.innerHTML=VIEW[view]();sahne.tak();yaz();document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));charts()}
 const typing=()=>app.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
 const soft=()=>{if(typing())late=true;else render()};
@@ -742,6 +1226,7 @@ const ACT={
   try{await db.many(docs)}catch{b.disabled=false;return toast('Kaydedilemedi. Tekrar dene.')}
   closeAdd();render();scrollTo(0,fy);toast(`${m.n} eklendi, ${kc(m.k)} kcal`,()=>db.many(Object.fromEntries(Object.keys(docs).map(k=>[k,null]))).catch(()=>toast('Geri alınamadı.')))},
  addno(){closeAdd();err='';render();scrollTo(0,fy)},addback(){fa.food=null;fa.man=false;err='';render();scrollTo(0,0)},
+ cat(b){const i=+b.dataset.i;cat=cat===i?null:i;$('hits').innerHTML=hits();if(cat!=null)$('flist').scrollIntoView({block:'center'})},
  man(){fa.man=true;err='';if(!F['q-name']&&F['q-ara'])F['q-name']=F['q-ara'];render();scrollTo(0,0)},
  food(b){fa.food=+b.dataset.i;F['q-g']=String(FOOD[fa.food].g);err='';render();scrollTo(0,0)},
  por(b){F['q-g']=kgf(FOOD[fa.food].g*b.dataset.n);if(FOOD[fa.food].g*b.dataset.n>=1000)F['q-g']=String(FOOD[fa.food].g*b.dataset.n);render()},
