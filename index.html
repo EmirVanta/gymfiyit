@@ -1641,7 +1641,7 @@ function putWake(k,t){const c=phys(k),o=S.uyku.find(x=>x.date===k);if(!wakeOk(t,
  return save('/lists/uyku/'+k,{date:k,wake:t},'Öğün saatlerin uyanmana göre ayarlandı',()=>save('/lists/uyku/'+k,o||null,'Geri alındı'))}
 const putFood=async o=>{const x={id:uid(),date:fa.day,slot:fa.slot,ts:Date.now(),...o};if(await save('/lists/ogun/'+x.id,x,`${x.name} eklendi, ${kc(x.kcal)} kcal`,()=>save('/lists/ogun/'+x.id,null,'Geri alındı'))){closeAdd();err='';document.activeElement?.blur();render();scrollTo(0,fy)}};
 let fy=0;
-const openAdd=(day,slot)=>{fy=scrollY;closeAdd();fa={day,slot,food:null,man:false};err='';render();scrollTo(0,0)};
+const openAdd=(day,slot)=>{if(view!=='beslenme')show('beslenme');/* ekleme ve tavsiye ekranı yalnız bu sekmede çizilir */fy=scrollY;closeAdd();fa={day,slot,food:null,man:false};err='';render();scrollTo(0,0)};
 const blank=(kg='',reps='')=>({kg,reps,done:false});
 const ACT={
  async backup(){if(!count()&&!S.program)return toast('Henüz yedeklenecek kayıt yok.');
