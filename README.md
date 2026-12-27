@@ -25,6 +25,14 @@ Kilo önerisi (`advise`) o hareketin son kayıtlarına bakar. Kayıtlara ek bir 
 
 Dinlenme sayacı set işaretlenince başlar: 6 tekrara kadar 3 dakika, 9 tekrara kadar 2 dakika, üstünde 1,5 dakika. ±15 ile seçilen süre antrenman kaydedilince o hareket için `/profile` içindeki `rest` alanında saklanır. iPhone'da uygulama arka plandayken ses çalınamaz, bu yüzden dinlenirken ekran açık tutulur.
 
+## Kardiyo
+
+Kayıtlar `/lists/kardiyo/<id>` altında durur: tür, dakika, istenirse kilometre ve tempo. Türler ve MET değerleri `CARD` listesindedir, kaynağı 2024 Compendium of Physical Activities (pacompendium.com).
+
+- Kalori = MET × kilo × saat. Dinlenirken de yakılacak kısmı içerir. Kayda yazılmaz, o tarihteki son tartıyla hesaplanır
+- Koşu, yürüyüş ve bisiklette mesafe girilirse MET ortalama hızdan, girilmezse seçilen tempodan gelir. Eğim hesaba katılmaz
+- Kalori hedefine eklenmez: hedefteki hareketlilik çarpanı sporu zaten sayıyor
+
 ## Kalori hesabı
 
 Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesi `index.html` içindeki `FOOD` metnidir, her satırın sonunda kaynağı yazar:
