@@ -97,6 +97,13 @@ nav svg,.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-w
 nav button[aria-current]{background:var(--hot);color:var(--hotink)}
 body.typing nav{visibility:hidden}
 #toast{position:fixed;inset:auto 16px calc(max(12px,var(--sb) - 8px) + 76px);max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:6;min-height:54px;font-weight:500;box-shadow:0 8px 28px rgb(0 0 0/.25)}#toast[hidden]{display:none}#toast button{background:color-mix(in srgb,var(--bg) 18%,transparent);min-height:40px;flex:none}
+.oneri{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hot) 14%,transparent);font-size:14px;line-height:1.4}.oneri b{display:block;font-size:16px}
+/* dinlenme sayacı: alt çubuğun hemen üstünde durur */
+#din{position:fixed;inset:auto 0 calc(max(12px,var(--sb) - 8px) + 72px);margin:auto;width:min(calc(100% - 24px),460px);background:var(--ink);color:var(--bg);border-radius:20px;padding:9px 10px 12px 16px;display:flex;align-items:center;gap:6px;z-index:5;overflow:hidden;box-shadow:0 8px 28px rgb(0 0 0/.25)}#din[hidden],body.typing #din{display:none}
+#din .x{flex:1;background:none;padding:0;text-align:left;min-height:48px}#din .num{display:block;font-size:32px;font-variant-numeric:tabular-nums}#din .x span+span{display:block;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#din button:not(.x){flex:none;min-width:48px;padding:8px;background:color-mix(in srgb,var(--bg) 18%,transparent)}
+#din i{position:absolute;left:0;bottom:0;height:4px;background:var(--hot)}#din.bitti{background:var(--hot);color:var(--hotink)}#din.bitti button:not(.x){background:rgb(0 0 0/.12)}
+body.din{padding-bottom:calc(186px + var(--sb))}body.din #toast{bottom:calc(max(12px,var(--sb) - 8px) + 154px)}
 textarea{font:500 16px/1.4 Barlow,sans-serif;color:inherit;background:var(--fill);border:1px solid transparent;border-radius:14px;width:100%;height:110px;padding:12px 14px;display:block;margin-top:5px}
 .meter{height:7px;border-radius:4px;background:var(--fill);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;border-radius:4px;background:var(--m,var(--hot));transition:width .25s}
 .top .meter{background:rgb(255 255 255/.25);margin-top:14px}.top .meter i{background:#fff}
@@ -120,6 +127,7 @@ textarea{font:500 16px/1.4 Barlow,sans-serif;color:inherit;background:var(--fill
 <div id="note" role="status" hidden><p class="in"></p></div>
 <main id="app"></main>
 <div id="toast" role="status" hidden></div>
+<div id="din" role="timer" aria-label="Dinlenme sayacı" hidden><button class="x" data-a="go" data-v="antrenman"><span class="num" id="din-t"></span><span id="din-n"></span></button><button data-a="dinle" data-n="-15" aria-label="15 saniye azalt">−15</button><button data-a="dinle" data-n="15" aria-label="15 saniye ekle">+15</button><button data-a="dingec">Geç</button><i id="din-w"></i></div>
 <nav aria-label="Bölümler"><button data-a="go" data-v="bugun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 4v3M3.8 9.2l2 1.6M20.2 9.2l-2 1.6M8 21h8"/></svg>Bugün</button><button data-a="go" data-v="antrenman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M20 12h2M9 12h6M4.5 9v6M7.5 6v12M16.5 6v12M19.5 9v6"/></svg>Antrenman</button><button data-a="go" data-v="beslenme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2.5 0-3.5-2.5-3.5-5.5S15 3 17 3z"/></svg>Beslenme</button><button data-a="go" data-v="gelisim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 15l5-5 4 3 7-8M15 5h5v5"/></svg>Gelişim</button><button data-a="go" data-v="takvim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V6M16 2.5V6"/></svg>Takvim</button></nav>
 <script>
 {
@@ -200,8 +208,53 @@ const meas=()=>[...S.olcum].sort((a,b)=>a.date.localeCompare(b.date));
 const lastH=()=>meas().filter(m=>m.cm).pop()?.cm;
 const days=()=>S.program?.days||[];
 function nextDay(){const p=days();if(!p.length)return null;const l=work().find(w=>p.some(d=>d.id===w.day));return p[l?(p.findIndex(d=>d.id===l.day)+1)%p.length:0]}
-function lastOf(name,not){for(const w of work())if(w.id!==not)for(const e of w.ex)if(low(e.name)===low(name)&&e.sets.length)return e.sets;return null}
+const pastOf=(name,not)=>work().flatMap(w=>{const e=w.id!==not&&w.ex.find(e=>low(e.name)===low(name)&&e.sets.length);return e?[{date:w.date,sets:e.sets}]:[]});
+const lastOf=(name,not)=>pastOf(name,not)[0]?.sets||null;
 const setsText=s=>s.map(x=>(x.kg?kgf(x.kg)+'×':'')+x.reps).join(', ');
+
+/* kilo önerisi: hedef tekrar tutunca kilo artar, üç kez tutmazsa ya da uzun ara verilirse %10 iner */
+const LONG=21; // gün
+const range=r=>{const m=/^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/.exec(r??'8-12');return m&&+m[1]>0?[+m[1],Math.max(+m[1],+(m[2]||m[1]))]:null}; // hedef yazılmadıysa 8-12
+const stepOf=(name,kg)=>kg<10?1:kg>=40&&/squat|deadlift|leg press|hip thrust/.test(low(name))?5:2.5;
+const lower=kg=>{const s=kg<=10?1:2.5;return Math.floor(kg*.9/s+1e-9)*s||kg};
+function advise(name,reps,n,not){ // {sets,b,t}; geçmiş yoksa ya da hedef sayı değilse null
+ const past=pastOf(name,not),l=past[0],q=range(reps);if(!l||!q)return null;
+ const[lo,hi]=q,top=s=>Math.max(...s.map(x=>x.kg||0)),kg=top(l.sets),is=x=>(x.kg||0)===kg,best=l.sets.filter(is),gap=dn(key())-dn(l.date);n??=l.sets.length;
+ const steady=l.sets.slice(l.sets.findIndex(is)).every(is),done=best.every(x=>x.reps>=hi),full=l.sets.length>=n;
+ const stuck=past.length>2&&past.slice(0,3).every(p=>top(p.sets)===kg&&p.sets.some(x=>is(x)&&x.reps<lo));
+ const make=(k,r)=>Array.from({length:n},(_,i)=>{const x=l.sets[i]||l.sets.at(-1);return{kg:k(x),reps:r(x)}});
+ const same=x=>x.kg||0,aim=x=>!is(x)?x.reps:reps==null?Math.max(x.reps,Math.min(hi,x.reps+1)):Math.min(hi,Math.max(lo,x.reps+1));
+ if(!kg){if(done&&full)return{sets:make(same,x=>x.reps+1),b:'Bugün her sette bir tekrar fazla',t:'Geçen sefer hedefini tamamladın.'};
+  return{sets:make(same,aim),b:`Bugün hedef ${hi} tekrar`,t:`${n} setin hepsinde ulaşınca tekrar artacak.`}}
+ const down=lower(kg);
+ if((gap>=LONG||stuck)&&down<kg)return{sets:make(x=>x.kg?lower(x.kg):0,x=>is(x)?lo:x.reps),b:`Bugün ${kgf(down)} kg`,t:gap>=LONG?`Bu hareketi ${gap} gündür yapmadın, biraz hafif başla.`:`Son üç seferde ${kgf(kg)} kg ile ${lo} tekrara ulaşamadın. Biraz inip yeniden çık.`};
+ if(done&&full&&steady){const up=kg+stepOf(name,kg);return{sets:make(x=>is(x)?up:x.kg||0,x=>is(x)?lo:x.reps),b:`Bugün ${kgf(up)} kg dene`,t:`Geçen sefer ${kgf(kg)} kg ile hedefini tamamladın.`}}
+ return{sets:make(same,aim),b:`Bugün yine ${kgf(kg)} kg`,t:!steady?`Kiloyu düşürmeden bitirince artacak.`:best.length<l.sets.length?`En ağır setlerinde ${hi} tekrara ulaşınca artacak.`:`${n} setin hepsinde ${hi} tekrara ulaşınca artacak.`};
+}
+const fill=a=>a.sets.map(x=>blank(x.kg?kgf(x.kg):'',String(x.reps)));
+
+/* dinlenme sayacı: bitiş anı taslakta (D.din) durur, uygulama kapanıp açılsa da doğru kalır */
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let dinInt=0,rung=0,audio=null,lock=null;
+const resting=()=>active()&&D.din;
+const restOf=e=>{const k=low(e.name),lo=range(e.goal?.split('×')[1])?.[0]||10;return D.rest?.[k]||S.profile.rest?.[k]||(lo<=6?180:lo<=9?120:90)};
+function wake(on){if(!on){lock?.release().catch(()=>{});lock=null}else if(!lock&&!document.hidden)navigator.wakeLock?.request('screen').then(l=>{if(!resting()||Date.now()>=D.din.t)return l.release();lock=l;l.onrelease=()=>{if(lock===l)lock=null}}).catch(()=>{})}
+function unmute(){try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio||=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}} // ses ancak dokunuşla açılır; ambient çalan müziği kesmez
+function ring(){try{[0,.22,.44].forEach((d,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}catch{}navigator.vibrate?.([200,100,200])}
+function rest(i,j){
+ const all=D.ex.flatMap((e,a)=>e.sets.map((x,b)=>({e,x,a,b}))).filter(o=>!o.x.done),n=all.find(o=>o.a===+i)||all.find(o=>o.a>i)||all[0],e=D.ex[i],recent=[key(),key(new Date(Date.now()-4*36e5))].includes(D.date);
+ if(!n||D.redo||D.ots||!recent){delete D.din;return restDraw()}
+ const s=restOf(e);D.din={t:Date.now()+s*1000,s,i:+i,j:+j,k:low(e.name),n:n.e===e?`Sırada ${n.b+1}. set`:`Sırada ${n.e.name||'yeni hareket'}`};unmute();wake(true);restDraw()}
+function restDraw(){
+ let d=resting();if(d&&Date.now()-d.t>12e4){delete D.din;touch();d=null}
+ $('din').hidden=!d;document.body.classList.toggle('din',!!d);
+ if(!d){clearInterval(dinInt);dinInt=0;wake(false);return}
+ if(!dinInt)dinInt=setInterval(restDraw,250);
+ const ms=d.t-Date.now(),over=ms<=0;$('din').classList.toggle('bitti',over);
+ const t=over?'Süre doldu':mmss(Math.ceil(ms/1000));if($('din-t').textContent!==t)$('din-t').textContent=t;if($('din-n').textContent!==d.n)$('din-n').textContent=d.n;
+ $('din-w').style.width=over?'0':Math.min(100,ms/d.s/10)+'%';
+ if(over&&rung!==d.t){rung=d.t;wake(false);if(ms>-2000)ring()}
+}
 
 /* programlar */
 const PRE={full:{n:'Tüm vücut, 3 gün',d:[['A günü',['Squat',3,'8'],['Bench press',3,'8'],['Barbell row',3,'10'],['Karın crunch',3,'15']],['B günü',['Deadlift',3,'5'],['Overhead press',3,'8'],['Lat pulldown',3,'10'],['Leg curl',3,'12']],['C günü',['Leg press',3,'10'],['Eğimli dumbbell press',3,'10'],['Oturarak row',3,'10'],['Yana açış',3,'15']]]},
@@ -1466,7 +1519,7 @@ takvim(){
 const tick='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5 9-12"/></svg>';
 const prog=()=>{const a=D.ex.flatMap(e=>e.sets),d=a.filter(x=>x.done).length;return{t:`${d} / ${a.length} set tamam`,w:a.length?d/a.length*100:0}};
 function session(){const g=prog();return head(esc(D.name),`<span id="pr-t">${g.t}</span>`,'',`<div class="meter"><i id="pr-w" style="width:${g.w}%"></i></div>`)+SH+`<section><p class="soft" style="margin-bottom:12px">Yaptığın seti işaretle, yalnızca işaretli setler kaydedilir.</p><label>Tarih<input id="s-date" type="date" max="${today}" value="${esc(D.date)}"></label></section>
- ${D.ex.map((e,i)=>{const l=lastOf(e.name,D.id);return`<div class="ex"><div class="row"><div class="x">${e.free?`<label>Hareket<input data-i="${i}" data-n="name" id="s-n${i}" value="${esc(e.name)}"></label>`:`<h3>${esc(e.name)}</h3>`}<p class="soft sm">${e.goal?'Hedef '+esc(e.goal):''}${l?(e.goal?'. ':'')+'Geçen sefer '+esc(setsText(l)):''}</p></div><button class="link del sm" data-a="sxdel" data-i="${i}" aria-label="${esc(e.name)} hareketini çıkar">Çıkar</button></div>
+ ${D.ex.map((e,i)=>{const l=lastOf(e.name,D.id);return`<div class="ex"><div class="row"><div class="x">${e.free?`<label>Hareket<input data-i="${i}" data-n="name" id="s-n${i}" value="${esc(e.name)}"></label>`:`<h3>${esc(e.name)}</h3>`}<p class="soft sm">${e.goal?'Hedef '+esc(e.goal):''}${l?(e.goal?'. ':'')+'Geçen sefer '+esc(setsText(l)):''}</p></div><button class="link del sm" data-a="sxdel" data-i="${i}" aria-label="${esc(e.name)} hareketini çıkar">Çıkar</button></div>${e.tip?`<p class="oneri"><b>${esc(e.tip.b)}</b>${esc(e.tip.t)}</p>`:''}
  <div class="set soft sm" aria-hidden="true"><span></span><span style="text-align:center">kg</span><span style="text-align:center">tekrar</span><span></span></div>
  ${e.sets.map((x,j)=>`<div class="set"><b>${j+1}</b><input id="s-${i}-${j}-k" data-i="${i}" data-j="${j}" data-n="kg" inputmode="decimal" autocomplete="off" aria-label="${j+1}. set kilo" value="${esc(x.kg)}"><input id="s-${i}-${j}-r" data-i="${i}" data-j="${j}" data-n="reps" inputmode="numeric" autocomplete="off" aria-label="${j+1}. set tekrar" value="${esc(x.reps)}"><button class="tick" data-a="tick" data-i="${i}" data-j="${j}" aria-pressed="${!!x.done}" aria-label="${j+1}. set yapıldı">${tick}</button></div>`).join('')}
  <div class="row" style="margin-top:10px"><button class="sm" data-a="sadd" data-i="${i}">Set ekle</button>${e.sets.length>1?`<button class="link sm" data-a="srem" data-i="${i}">Son seti sil</button>`:''}</div></div>`}).join('')}
@@ -1495,7 +1548,7 @@ function charts(){
 }
 let late=false;
 function closeAdd(){fa=null;cat=null;for(const k in F)if(k[0]==='q')delete F[k]}
-function render(){late=false;root0.dataset.sky=shift(today);const yaz=()=>$('tema').content=getComputedStyle(root0).getPropertyValue('--k1').trim();app.innerHTML=VIEW[view]();salon.tak();yaz();document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));charts()}
+function render(){late=false;root0.dataset.sky=shift(today);const yaz=()=>$('tema').content=getComputedStyle(root0).getPropertyValue('--k1').trim();app.innerHTML=VIEW[view]();salon.tak();yaz();restDraw();document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));charts()}
 const typing=()=>app.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
 const soft=()=>{if(typing())late=true;else render()};
 // klavye açıkken alt çubuk yolu kapatmasın
@@ -1512,7 +1565,7 @@ function clean(raw){ // yalnızca tanınan ve geçerli alanlar alınır
  const out={},st=(v,n=80)=>String(v??'').slice(0,n),nn=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b?v:null,tm=v=>/^\d\d:\d\d$/.test(v),id=v=>/^[\w-]{1,60}$/.test(v);let bad=0;
  for(const[k,d]of Object.entries(o.docs)){let v=null,to=k;
   try{
-   if(k==='/profile'){v={};if(nn(d.goal,30,300))v.goal=d.goal;if(isKey(d.backup))v.backup=d.backup;if(typeof d.v==='boolean')v.v=d.v;if(Array.isArray(d.no))v.no=d.no.filter(x=>NOT[x]||FOOD.some(y=>y.n===x));const q=d.k;if(q&&/^[EK]$/.test(q.sex)&&nn(q.by,1900,2100)&&ACTV.some(a=>a[0]===q.act)&&TEMPO.some(a=>a[0]===q.tempo)){v.k={sex:q.sex,by:q.by,act:q.act,tempo:q.tempo};if(nn(q.kcal,1000,7000))v.k.kcal=q.kcal}}
+   if(k==='/profile'){v={};if(nn(d.goal,30,300))v.goal=d.goal;if(isKey(d.backup))v.backup=d.backup;if(typeof d.v==='boolean')v.v=d.v;if(Array.isArray(d.no))v.no=d.no.filter(x=>NOT[x]||FOOD.some(y=>y.n===x));if(d.rest&&typeof d.rest==='object')v.rest=Object.fromEntries(Object.entries(d.rest).filter(([a,b])=>a&&a.length<=80&&nn(b,15,600)).slice(0,300));const q=d.k;if(q&&/^[EK]$/.test(q.sex)&&nn(q.by,1900,2100)&&ACTV.some(a=>a[0]===q.act)&&TEMPO.some(a=>a[0]===q.tempo)){v.k={sex:q.sex,by:q.by,act:q.act,tempo:q.tempo};if(nn(q.kcal,1000,7000))v.k.kcal=q.kcal}}
    else if(k==='/schedule')v={anchors:d.anchors.filter(isKey),prep:!!d.prep,days:Object.fromEntries(Object.entries(d.days||{}).filter(([a,b])=>isKey(a)&&'SAGTH'.includes(b)&&b)),times:Object.fromEntries(Object.entries(d.times||{}).filter(([a,b])=>TYPE[a]&&tm(b))),...(d.meals?{meals:Object.fromEntries(Object.entries(d.meals).filter(([a])=>MEAL[a]||a==='P').map(([a,b])=>[a,Object.fromEntries(Object.entries(b).filter(([i,x])=>/^\d$/.test(i)&&tm(x)))]))}:{})};
    else if(k==='/program'){v={days:d.days.filter(x=>id(x.id)).map(x=>({id:x.id,name:st(x.name),ex:x.ex.map(e=>({name:st(e.name),sets:nn(e.sets,1,12)||3,reps:st(e.reps,12)}))}))};if(!v.days.length)v=null}
    else if(k.startsWith('/lists/olcum/')&&isKey(d.date)&&nn(d.kg,30,300)){v={date:d.date,kg:d.kg};if(nn(d.cm,120,230))v.cm=d.cm;if(nn(d.bel,40,200))v.bel=d.bel;to='/lists/olcum/'+d.date}
@@ -1586,20 +1639,22 @@ const ACT={
  exadd(b){ed.days[b.dataset.d].ex.push(newEx());render();$(`e-${b.dataset.d}-${ed.days[b.dataset.d].ex.length-1}-n`).focus()},exdel(b){ed.days[b.dataset.d].ex.splice(+b.dataset.j,1);render()},
  async edsave(){const d=ed.days.map(x=>({id:x.id,name:x.name.trim()||'Gün',ex:x.ex.filter(e=>e.name.trim()).map(e=>({name:e.name.trim(),sets:Math.min(12,Math.max(1,parseInt(e.sets)||3)),reps:String(e.reps).trim()||'10'}))})).filter(x=>x.ex.length);if(!d.length){err='En az bir güne bir hareket yaz.';return render()}if(await save('/program',{days:d},'Program kaydedildi')){ed=null;err='';S.program={days:d};render();scrollTo(0,0)}},
  start(b){if(active())return show('antrenman');if(!ready())return toast('Kayıtların yükleniyor, birazdan tekrar dene.');const d=days().find(x=>x.id===b.dataset.id);
-  D={id:uid(),day:d?.id||'',name:d?.name||'Serbest antrenman',date:key(),ex:d?d.ex.map(e=>{const l=lastOf(e.name);return{name:e.name,goal:e.sets+'×'+e.reps,sets:Array.from({length:e.sets},(_,i)=>{const p=l&&(l[i]||l.at(-1));return blank(p?.kg?kgf(p.kg):'',p?String(p.reps):/^\d+$/.test(e.reps)?e.reps:'')})}}):[{name:'',free:true,sets:[blank()]}]};touch();show('antrenman')},
- redo(b){if(active())return toast('Önce yarım kalan antrenmanı bitir.');const w=S.antrenman.find(x=>x.id===b.dataset.id);D={id:w.id,day:w.day,name:w.name,date:w.date,ots:w.ts,ex:w.ex.map(e=>({name:e.name,sets:e.sets.map(s=>({kg:s.kg?kgf(s.kg):'',reps:String(s.reps),done:true}))}))};touch();render();scrollTo(0,0)},
- tick(b){const x=D.ex[b.dataset.i].sets[b.dataset.j];if(!x.done&&!(num(x.reps)>0)){toast('Önce tekrar sayısını yaz.');return $(`s-${b.dataset.i}-${b.dataset.j}-r`).focus()}x.done=!x.done;b.setAttribute('aria-pressed',x.done);const g=prog();$('pr-t').textContent=g.t;$('pr-w').style.width=g.w+'%';touch()},
+  D={id:uid(),day:d?.id||'',name:d?.name||'Serbest antrenman',date:key(),ex:d?d.ex.map(e=>{const l=lastOf(e.name),a=advise(e.name,e.reps,e.sets),goal=e.sets+'×'+e.reps;return a?{name:e.name,goal,tip:{b:a.b,t:a.t},sets:fill(a)}:{name:e.name,goal,...(l?{}:{tip:{b:'İlk kez yapıyorsun',t:'Hedef tekrarı formun bozulmadan bitirebileceğin bir kilo seç. Sonraki sefer öneri buna göre gelir.'}}),sets:Array.from({length:e.sets},(_,i)=>{const p=l&&(l[i]||l.at(-1));return blank(p?.kg?kgf(p.kg):'',p?String(p.reps):/^\d+$/.test(e.reps)?e.reps:'')})}}):[{name:'',free:true,sets:[blank()]}]};touch();show('antrenman')},
+ redo(b){if(active())return toast('Önce yarım kalan antrenmanı bitir.');const w=S.antrenman.find(x=>x.id===b.dataset.id);D={id:w.id,day:w.day,name:w.name,date:w.date,redo:true,ots:w.ts,ex:w.ex.map(e=>({name:e.name,sets:e.sets.map(s=>({kg:s.kg?kgf(s.kg):'',reps:String(s.reps),done:true}))}))};touch();render();scrollTo(0,0)},
+ tick(b){const x=D.ex[b.dataset.i].sets[b.dataset.j];if(!x.done&&!(num(x.reps)>0)){toast('Önce tekrar sayısını yaz.');return $(`s-${b.dataset.i}-${b.dataset.j}-r`).focus()}x.done=!x.done;b.setAttribute('aria-pressed',x.done);const g=prog();$('pr-t').textContent=g.t;$('pr-w').style.width=g.w+'%';if(x.done)rest(b.dataset.i,b.dataset.j);else if(D.din?.i===+b.dataset.i&&D.din.j===+b.dataset.j)delete D.din,restDraw();touch()},
  sadd(b){const e=D.ex[b.dataset.i],l=e.sets.at(-1);e.sets.push(blank(l?.kg,l?.reps));touch();render()},srem(b){D.ex[b.dataset.i].sets.pop();touch();render()},
+ dinle(b){const d=resting(),n=+b.dataset.n,s=d&&d.s+n;if(!d||s<15||s>600)return;d.t=(n>0?Math.max(d.t,Date.now()):d.t)+n*1000;d.s=s;if(d.k)D.rest={...D.rest,[d.k]:s};unmute();if(d.t>Date.now())wake(true);touch();restDraw()},
+ dingec(){delete D.din;touch();restDraw()},
  sxadd(){D.ex.push({name:'',free:true,sets:[blank()]});touch();render();$('s-n'+(D.ex.length-1)).focus()},
- sxdel(b){const o=clone(D.ex);D.ex.splice(+b.dataset.i,1);touch();render();toast('Hareket çıkarıldı',()=>{if(active()){D.ex=o;touch();render()}})},
+ sxdel(b){const o=clone(D.ex);D.ex.splice(+b.dataset.i,1);delete D.din;touch();render();toast('Hareket çıkarıldı',()=>{if(active()){D.ex=o;touch();render()}})},
  drop(){const o=clone(D);D={gone:true};touch();show('antrenman');toast('Antrenman bırakıldı',()=>{D=o;touch();show('antrenman')})},
  async finish(b){
   const bad=D.ex.some(e=>e.sets.some(s=>s.done)&&!e.name.trim()),ex=D.ex.map(e=>({name:e.name.trim(),sets:e.sets.filter(s=>s.done&&num(s.reps)>0).map(s=>({kg:Math.max(0,num(s.kg)||0),reps:Math.round(num(s.reps))}))})).filter(e=>e.sets.length);
   err=bad?'Hareketin adını yaz.':!ex.length?'Kaydetmek için en az bir seti işaretle.':!isKey(D.date)?'Tarihi seç.':'';if(err)return render();
   const top=(n,not)=>Math.max(0,...S.antrenman.filter(w=>w.id!==not).flatMap(w=>w.ex.filter(e=>low(e.name)===low(n)).flatMap(e=>e.sets.map(s=>s.kg||0))));
   const pr=ex.find(e=>{const o=top(e.name,D.id);return o&&Math.max(...e.sets.map(s=>s.kg))>o});
-  const w={id:D.id,day:D.day||'',name:D.name,date:D.date,shift:shift(D.date),ts:D.ots||Date.now(),ex};b.disabled=true;
-  if(await save('/lists/antrenman/'+D.id,w,pr?`Kaydedildi. Yeni rekor: ${pr.name}, ${kgf(Math.max(...pr.sets.map(s=>s.kg)))} kg`:'Antrenman kaydedildi')){D={gone:true};touch();flush();show('antrenman')}else b.disabled=false},
+  const w={id:D.id,day:D.day||'',name:D.name,date:D.date,shift:shift(D.date),ts:D.ots||Date.now(),ex};b.disabled=true;const pause=D.rest;
+  if(await save('/lists/antrenman/'+D.id,w,pr?`Kaydedildi. Yeni rekor: ${pr.name}, ${kgf(Math.max(...pr.sets.map(s=>s.kg)))} kg`:'Antrenman kaydedildi')){D={gone:true};touch();flush();show('antrenman');if(pause)write('/profile',{...S.profile,rest:{...S.profile.rest,...pause}}).catch(()=>{})}else b.disabled=false},
  delw(b){const w=S.antrenman.find(x=>x.id===b.dataset.id);save('/lists/antrenman/'+w.id,null,'Antrenman silindi',()=>save('/lists/antrenman/'+w.id,w,'Geri alındı'))},
  delm(b){const m=S.olcum.find(x=>x.date===b.dataset.id);save('/lists/olcum/'+m.date,null,'Ölçüm silindi',()=>save('/lists/olcum/'+m.date,m,'Geri alındı'))}
 };
@@ -1611,6 +1666,7 @@ app.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  else if(/^[mgkq]-|^b-text/.test(t.id)){F[t.id]=t.value;if(t.id==='q-ara')$('hits').innerHTML=hits();if(t.id==='q-g'){$('q-live').innerHTML=live4();app.querySelectorAll('[data-a=por]').forEach(b=>b.setAttribute('aria-pressed',amount()===FOOD[fa.food].g*b.dataset.n))}}});
 app.addEventListener('change',e=>{const t=e.target;
  if(t.id==='b-file'&&t.files[0]){const x=t.files[0];t.value='';x.size>2e7?toast('Dosya çok büyük.'):x.text().then(load)}
+ if(/^s-n\d/.test(t.id)&&active()){const e=D.ex[t.dataset.i],a=e.name.trim()&&!D.redo&&advise(e.name,undefined,undefined,D.id);delete e.tip;if(a){e.tip={b:a.b,t:a.t};if(e.sets.every(x=>!x.done&&!x.kg&&!x.reps))e.sets=fill(a)}touch();late=true}
  if(t.id==='ex-sel'){exSel=t.value;charts()}
  if(/^o-/.test(t.id)&&t.value){const[,c,i]=t.id.split('-'),m=sch().meals||{},old=S.schedule;t.previousElementSibling.textContent=t.value;putSch({meals:{...m,[c]:{...m[c],[i]:t.value}}},'Öğün saati kaydedildi',()=>save('/schedule',old))}
  if(/^w-/.test(t.id)&&t.value){if(t.previousElementSibling)t.previousElementSibling.textContent=t.value;putWake(t.id.slice(2),t.value)}
@@ -1655,7 +1711,7 @@ async function connect(){
   live={root:true,olcum:true,antrenman:true};conn='on';render();navigator.storage?.persist?.().catch(()=>{});
  }catch(e){conn='off';note('Telefonda kayıt alanı açılamadı. Gizli sekmedeysen normal sekmede aç, değilse uygulamayı kapatıp yeniden aç.')}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(D&&dt)flush()}else fresh()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(D&&dt)flush()}else{fresh();const d=resting();if(d&&d.t>Date.now())wake(true);restDraw()}});
 let fd0=foodDay();
 function fresh(){const t=key(),d=foodDay();if(t!==today||d!==fd0){today=t;fd0=d;soft()}else if(view==='bugun')soft()}
 setInterval(fresh,60000);
@@ -1664,7 +1720,7 @@ try{adopt(JSON.parse(localStorage.getItem(lsKey)))}catch{}
 show(location.hash.slice(1)||'bugun',false);connect();
 // yeni sürüm: uygulama öne her geldiğinde bakılır, yarım form yoksa kendiliğinden yenilenir
 let yeni=false;
-function renew(){if(!yeni||document.hidden||typing()||ed||fa||kEdit||Object.values(F).some(v=>v))return;yeni=false;flush().finally(()=>location.reload())}
+function renew(){if(!yeni||document.hidden||typing()||resting()||ed||fa||kEdit||Object.values(F).some(v=>v))return;yeni=false;flush().finally(()=>location.reload())}
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller,reg;
  sw.addEventListener('controllerchange',()=>{if(had){yeni=true;renew()}had=true});
  sw.register('sw.js').then(r=>reg=r).catch(()=>{});

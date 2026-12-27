@@ -15,6 +15,16 @@ Site `gh-pages` dalından yayınlanır: https://caferemiryilmaz.github.io/gymfiy
 Güncellemeleri iki dala birden gönder: `git push origin main main:gh-pages`
 Her yayında `sw.js` içindeki `SURUM` artırılmalı, telefondaki uygulama yeni sürümü bununla fark eder.
 
+## Akıllı antrenman
+
+Kilo önerisi (`advise`) o hareketin son kayıtlarına bakar. Kayıtlara ek bir şey yazılmaz, öneri her seferinde geçmişten hesaplanır.
+
+- Planlanan setlerin hepsinde hedef tekrar tutulduysa kilo artar: 10 kg altında 1 kg, normalde 2,5 kg, 40 kg ve üstü squat, deadlift, leg press ve hip thrust için 5 kg
+- Tutulmadıysa kilo aynı kalır. Üç antrenman üst üste tutulmadıysa ya da hareket 21 gündür yapılmadıysa yaklaşık %10 iner
+- Hedef `8-12` gibi bir aralıksa önce tekrar üst sınıra çıkar, sonra kilo artar. Hedef yazılmamış hareketlerde 8-12 kullanılır
+
+Dinlenme sayacı set işaretlenince başlar: 6 tekrara kadar 3 dakika, 9 tekrara kadar 2 dakika, üstünde 1,5 dakika. ±15 ile seçilen süre antrenman kaydedilince o hareket için `/profile` içindeki `rest` alanında saklanır. iPhone'da uygulama arka plandayken ses çalınamaz, bu yüzden dinlenirken ekran açık tutulur.
+
 ## Kalori hesabı
 
 Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesi `index.html` içindeki `FOOD` metnidir, her satırın sonunda kaynağı yazar:
