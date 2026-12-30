@@ -26,6 +26,8 @@ Kilo önerisi (`advise`) o hareketin son kayıtlarına bakar. Kayıtlara ek bir 
 
 Hareket listesi `LIB` metnidir, diğer adlar elle yazılmış hareketleri tanımak içindir. Aramayı `find` yapar: yazım hatalarını affeder, Türkçe ve İngilizce adları tanır. Kullanıcının kendi yazdığı ad değiştirilmez, aynı hareketin farklı yazımları geçmişte `sameEx` ile birleşir. Otomatik program `SPLIT` günlerini `SLOT` hareketleriyle doldurur ve kaydedilmeden önce düzenleme ekranında açılır.
 
+Düzenlenen program kaydedilene ya da vazgeçilene kadar `localStorage` içindeki `gymfit-program-taslak` anahtarında durur, uygulama kapansa da kaybolmaz.
+
 Dinlenme sayacı set işaretlenince başlar: 6 tekrara kadar 3 dakika, 9 tekrara kadar 2 dakika, üstünde 1,5 dakika. ±15 ile seçilen süre antrenman kaydedilince o hareket için `/profile` içindeki `rest` alanında saklanır. iPhone'da uygulama arka plandayken ses çalınamaz, bu yüzden dinlenirken ekran açık tutulur.
 
 ## Kardiyo
@@ -37,6 +39,8 @@ Kayıtlar `/lists/kardiyo/<id>` altında durur: tür, dakika, istenirse kilometr
 - Kalori hedefine eklenmez: hedefteki hareketlilik çarpanı sporu zaten sayıyor
 
 ## Kalori hesabı
+
+Kalori, gram ve metre `numB` ile okunur: `1.200` bin iki yüzdür. Yiyecek araması birebir sonuç bulamazsa yazım hatalarını affeder.
 
 Kalori hedefi Mifflin-St Jeor formülüyle hesaplanır. Yiyecek listesi `index.html` içindeki `FOOD` metnidir, her satırın sonunda kaynağı yazar:
 
