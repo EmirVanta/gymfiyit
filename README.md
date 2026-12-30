@@ -38,6 +38,15 @@ Kayıtlar `/lists/kardiyo/<id>` altında durur: tür, dakika, istenirse kilometr
 - Koşu, yürüyüş ve bisiklette mesafe girilirse MET ortalama hızdan, girilmezse seçilen tempodan gelir. Eğim hesaba katılmaz
 - Kalori hedefine eklenmez: hedefteki hareketlilik çarpanı sporu zaten sayıyor
 
+## Haftalık karne
+
+Gelişim sekmesinden açılır (`karne`). Kayda bir şey yazmaz, her seferinde kayıtlardan hesaplanır. Hafta pazartesi başlar.
+
+- Süren hafta, geçen haftanın aynı gününe kadarki kısmıyla karşılaştırılır
+- Kilo farkı, haftanın son tartısı ile önceki haftalardan kalan son tartı arasındadır
+- Kalori ortalamasına yalnızca yemek yazılan ve bitmiş günler girer, hedef şimdiki hedeftir
+- Vardiya karşılaştırması (`duzen`) son 60 günde antrenman ya da kardiyo yapılan günlerin oranıdır, yalnızca vardiyalı çalışanlara görünür. En az iki vardiyada beşer gün geçmeden sonuç söylemez
+
 ## Kalori hesabı
 
 Kalori, gram ve metre `numB` ile okunur: `1.200` bin iki yüzdür. Yiyecek araması birebir sonuç bulamazsa yazım hatalarını affeder.

@@ -1527,6 +1527,44 @@ function sor(){
  return S.profile.v?`<section><div class="row"><p class="x">Vardiya düzenini gir, saatler ona göre gelsin.</p><button data-a="go" data-v="takvim">Takvime git</button></div></section>`:`<section><h2>Vardiyalı mı çalışıyorsun?</h2><p class="soft" style="margin-bottom:14px">Evet dersen antrenman ve öğün saatleri vardiyana göre gelir. Sonra Takvim’den değiştirebilirsin.</p><div class="two"><button data-a="vard" data-v="1">Evet</button><button data-a="vard" data-v="">Hayır</button></div></section>`}
 function nag(){const b=S.profile.backup;if(standalone()&&count()>=5&&(!b||dn(today)-dn(b)>=30))return`<section><div class="row"><p class="x">${b?'Son yedeğin '+esc(say(b,{day:'numeric',month:'long'}))+' tarihli.':'Henüz yedek almadın.'} Kayıtların yalnızca bu telefonda duruyor.</p><button data-a="backup">Yedek al</button></div></section>`;
  return''}
+/* haftalık karne: kr, bu haftadan kaç hafta geride olduğu (0 ya da eksi), kapalıyken null. Hafta pazartesi başlar.
+   Hiçbir şey kaydetmez, her seferinde kayıtlardan hesaplanır */
+let kr=null;
+const hafta=(n=0)=>add(today,7*n-(new Date(dn(today)*864e5).getUTCDay()+6)%7);
+const ilkGun=()=>[S.antrenman,S.kardiyo,S.ogun,S.olcum].flat().reduce((a,x)=>x.date<a?x.date:a,today);
+const arasi=(l,a,b)=>l.filter(x=>x.date>=a&&x.date<=b);
+const varMi=a=>[S.antrenman,S.kardiyo,S.ogun,S.olcum].some(l=>arasi(l,a,add(a,6)).length);
+const enIyi=ws=>{const m=new Map();for(const w of ws)for(const e of w.ex)for(const x of e.sets){const k=exKey(e.name),o=m.get(k)||m.set(k,{n:e.name,kg:0,reps:0}).get(k);o.kg=Math.max(o.kg,x.kg||0);if(!x.kg)o.reps=Math.max(o.reps,x.reps)}return m};
+function rekor(a,b){ // önceki bütün antrenmanların en iyisini geçen hareketler
+ const eski=enIyi(S.antrenman.filter(w=>w.date<a));
+ return[...enIyi(arasi(S.antrenman,a,b))].flatMap(([k,y])=>{const o=eski.get(k),u=libOf(y.n)?.t==='S'?' sn':' tekrar';return!o?[]:y.kg>o.kg&&o.kg?[{n:y.n,y:kgf(y.kg)+' kg',o:kgf(o.kg)+' kg'}]:!y.kg&&!o.kg&&y.reps>o.reps?[{n:y.n,y:y.reps+u,o:o.reps+u}]:[]})}
+const PENC=60; // gün: 20 günlük vardiya düzeninin üç turu
+function duzen(b){ // vardiya başına antrenman yapılan gün oranı. Bugün, antrenman yapılana kadar sayılmaz
+ const ilk=[...S.antrenman,...S.kardiyo].reduce((a,x)=>x.date<a?x.date:a,'9999'),son=b<today?b:today,a=ilk>add(son,1-PENC)?ilk:add(son,1-PENC),s=sch(),cur=foodDay(),o={};
+ for(let k=a;k<=son;k=add(k,1)){const c=shift(k,s),v=did(k).length>0;if(c==='N')continue;const x=o[c]||={c,n:0,v:0,y:0,kcal:0};if(k<today||v){x.n++;x.v+=v}const t=tot(k);if(t.n&&k<cur){x.y++;x.kcal+=t.kcal}}
+ return{a,son,l:['S','A','G','T'].flatMap(c=>o[c]?.n?[o[c]]:[])}}
+function duzenCard(b){
+ if(!vard()||!girili())return'';
+ const{a,son,l}=duzen(b);if(!l.length)return'<section><h2>Vardiyalarına göre</h2><p class="soft">Vardiya düzenin içinde antrenman kaydı girdikçe hangi vardiyada daha düzenli olduğun burada çıkar.</p></section>';
+ const is=l.filter(x=>x.c!=='T'&&x.n>=5).sort((x,y)=>y.v/y.n-x.v/x.n),ad=c=>TYPE[c].t.toLocaleLowerCase('tr'),[p,q]=is,z=is.at(-1);
+ const soz=is.length<2?'Karşılaştırma için en az iki vardiyada beşer gün geçmesi gerekiyor.':!p.v?'Vardiya günlerinde henüz antrenman yok.':p.v/p.n-q.v/q.n>=.1?`En düzenli olduğun: ${ad(p.c)}.${z.v/z.n<p.v/p.n-.2?` En çok zorlandığın: ${ad(z.c)}.`:''}`:p.v/p.n-z.v/z.n>=.2?`En çok zorlandığın: ${ad(z.c)}.`:'Vardiyaların arasında belirgin bir fark yok.';
+ return`<section><h2>Vardiyalarına göre</h2><p style="margin-bottom:6px">${soz}</p>${l.map(x=>`<div class="item"><div class="x"><div class="row"><b class="x">${TYPE[x.c].t}</b><span>${x.v} / ${x.n} gün</span></div><div class="meter" style="--m:var(--hot)"><i style="width:${x.v/x.n*100}%"></i></div>${x.y?`<p class="soft sm" style="margin-top:6px">Yemek yazdığın ${x.y} günde ortalama ${kc(x.kcal/x.y)} kcal</p>`:''}</div></div>`).join('')}<p class="soft sm" style="margin-top:8px">${a===son?esc(short(a)):`${esc(short(a))} – ${esc(short(son))} arasında`} antrenman ya da kardiyo yaptığın günler.</p></section>`}
+function karne(){
+ const a=hafta(kr),z=add(a,6),bu=kr===0,b=bu?today:z,gun=dn(b)-dn(a),pa=add(a,-7),pb=add(pa,gun),s=sch();
+ const w=arasi(S.antrenman,a,b),c=arasi(S.kardiyo,a,b),set=l=>l.reduce((t,x)=>t+x.ex.reduce((n,e)=>n+e.sets.length,0),0),dkT=l=>l.reduce((t,o)=>t+o.dk,0);
+ const pw=arasi(S.antrenman,pa,pb),pc=arasi(S.kardiyo,pa,pb),once=ilkGun()<a,rk=rekor(a,b);
+ const eski=[pw.length&&`${pw.length} antrenman, ${set(pw)} set`,pc.length&&`${kc(dkT(pc))} dakika kardiyo`].filter(Boolean).join(', ');
+ const kg=meas().filter(x=>x.kg),hk=arasi(kg,a,b),l=hk.at(-1),o=kg.filter(x=>x.date<a).pop()||(hk.length>1?hk[0]:null),fark=l&&o?Math.round((l.kg-o.kg)*100)/100:null,goal=S.profile.goal;
+ const cur=foodDay(),gs=Array.from({length:7},(_,i)=>add(a,i)),ye=gs.filter(k=>k<cur).map(tot).filter(t=>t.n),ort=f=>ye.reduce((t,x)=>t+x[f],0)/ye.length,n=need(),d=ye.length&&n?Math.round((ort('kcal')-n.kcal)/10)*10:0;
+ return head('Haftalık karne',`${esc(short(a))} – ${esc(short(z))}${bu?', devam ediyor':''}`,`<button class="round" data-a="krn" data-n="-1" aria-label="Önceki hafta"${once?'':' disabled'}>${chev(-1)}</button><button class="round" data-a="krn" data-n="1" aria-label="Sonraki hafta"${bu?' disabled':''}>${chev(1)}</button>`)+SH+`<section><h2>Antrenman</h2><div class="figs"><div><div class="num">${w.length}</div><p class="soft sm">antrenman</p></div><div><div class="num">${set(w)}</div><p class="soft sm">set</p></div><div><div class="num">${kc(dkT(c))}</div><p class="soft sm">dakika kardiyo</p></div></div>
+ <div class="week">${gs.map(k=>`<div class="dow">${say(k,{weekday:'short'})}</div>`).join('')}${gs.map(k=>cell(k,s,'peek')).join('')}</div><p class="soft sm" style="margin-top:12px">Nokta, antrenman ya da kardiyo yaptığın gün.${once?` ${bu&&gun<6?'Geçen hafta bu güne kadar':'Bir önceki hafta'}: ${eski||'kayıt yok'}.`:''}</p>
+ ${rk.length?`<h3 style="margin:18px 0 2px">Kendini geçtiğin hareketler</h3>${rk.map((x,i)=>`<div class="item"${i?"":" style=\"border:0\""}><b class="x">${esc(x.n)}</b><span style="text-align:right"><b>${x.y}</b><br><span class="soft sm">önceki en iyin ${x.o}</span></span></div>`).join('')}`:''}</section>
+ <section><h2>Kilo</h2>${l?`<div class="figs" style="margin:0"><div><div class="num">${kgf(l.kg)}</div><p class="soft sm">kg, ${esc(short(l.date))}</p></div>${fark==null?'':`<div><div class="num">${fark>0?'+':fark<0?'−':''}${kgf(Math.abs(fark))}</div><p class="soft sm">kg, ${esc(short(o.date))} tartısına göre</p></div>`}${goal?`<div><div class="num">${kgf(Math.round(Math.abs(l.kg-goal)*100)/100)}</div><p class="soft sm">kg kaldı, hedef ${kgf(goal)}</p></div>`:''}</div>`:`<p class="soft">${bu?'Bu hafta henüz tartılmadın.':'Bu hafta tartı kaydın yok.'}${kg.length&&o?` Son tartın ${esc(short(o.date))}: ${kgf(o.kg)} kg.`:''}</p>`}</section>
+ <section><h2>Kalori</h2>${ye.length?`<div class="figs"><div><div class="num">${kc(ort('kcal'))}</div><p class="soft sm">kcal, günlük ortalama</p></div><div><div class="num">${kc(ort('p'))} g</div><p class="soft sm">protein${n?', hedef '+n.p+' g':''}</p></div><div><div class="num">${ye.length}</div><p class="soft sm">gün yemek yazdın</p></div></div>${n?`<p>${d?`Ortalaman, şimdiki ${kc(n.kcal)} kcal hedefinin ${kc(Math.abs(d))} kcal ${d>0?'üstünde':'altında'}.`:`Ortalaman, şimdiki ${kc(n.kcal)} kcal hedefinle aynı.`}</p>`:''}<p class="soft sm" style="margin-top:8px">Yalnızca yemek yazdığın günler sayılır.${gs.includes(cur)?' Bugün, gün bitince eklenir.':''}</p>`:`<p class="soft">${gs.includes(cur)&&tot(cur).n?'Bugün yazdıkların, gün bitince ortalamaya eklenir.':'Bu hafta yemek kaydın yok.'}</p>`}</section>
+ ${duzenCard(b)}<button class="wide" style="background:var(--card)" data-a="krno">Gelişim’e dön</button>`+END}
+function karneCard(){
+ if(!count())return'';const a=hafta(),w=arasi(S.antrenman,a,today).length,c=arasi(S.kardiyo,a,today).length;
+ return`<section><h2>Haftalık karne</h2><p class="soft" style="margin-bottom:14px">${w||c?`Bu hafta ${[w&&w+' antrenman',c&&c+' kardiyo'].filter(Boolean).join(', ')}.`:'Bu hafta henüz antrenman yok.'} Kilo, kalori${vard()&&girili()?' ve vardiya karşılaştırman':' ve antrenman özetin'} karnede.</p><button class="wide" data-a="kro">Karneyi aç</button></section>`}
 const VIEW={
 bugun(){
  const n=nextDay(),s=sch(),m=meas().filter(x=>x.kg),l=m.at(-1),w=work()[0],kn=need(),kt=tot(foodDay());
@@ -1556,10 +1594,11 @@ antrenman(){
  <section><h2 style="margin-bottom:4px">Kardiyo</h2><p class="soft" style="margin-bottom:14px">Koşu, yürüyüş, bisiklet ve diğerleri. Süreni gir, yaktığın kalori yaklaşık hesaplansın.</p><button class="wide" data-a="cadd">Kardiyo ekle</button></section>
  <section><h2>Geçmiş</h2>${w.length?w.slice(0,more).map(x=>x.tur?`<div class="item" style="align-items:start"><div class="x"><h3>${CARD[x.tur].n}</h3><p class="soft sm">${esc(say(x.date))}${TYPE[x.shift]&&vard()?vt(x.shift):''}</p><p class="sm">${cardLine(x)}</p></div><div><button class="link sm" data-a="cedit" data-id="${esc(x.id)}">Düzenle</button><br><button class="link del sm" data-a="delc" data-id="${esc(x.id)}">Sil</button></div></div>`:`<div class="item" style="align-items:start"><div class="x"><h3>${esc(x.name)}</h3><p class="soft sm">${esc(say(x.date))}${TYPE[x.shift]&&vard()?vt(x.shift):''}</p>${x.ex.map(e=>`<p class="sm"><b>${esc(e.name)}</b> ${esc(setsText(e.sets))}</p>`).join('')}</div><div><button class="link sm" data-a="redo" data-id="${esc(x.id)}">Düzenle</button><br><button class="link del sm" data-a="delw" data-id="${esc(x.id)}">Sil</button></div></div>`).join('')+(w.length>more?'<button class="wide" data-a="more">Daha eskiler</button>':''):'<p class="soft">Bitirdiğin antrenmanlar ve kardiyolar burada listelenir.</p>'}</section>`+END},
 gelisim(){
+ if(kr!=null)return karne();
  const m=meas(),k=m.filter(x=>x.kg),l=k.at(-1),a=k[0],cm=lastH(),goal=S.profile.goal,cw=cardWeeks(),c7=cw.at(-1),names=[...work().flatMap(w=>w.ex).reduce((m,e)=>{const k=exKey(e.name);return m.has(k)?m:m.set(k,e.name)},new Map())];
  if(!names.some(n=>n[0]===exSel))exSel=names[0]?.[0]||'';
  const diff=l&&a!==l?l.kg-a.kg:null,sg=d=>(d>0?'+':d<0?'−':'')+kgf(Math.abs(d));
- return head('Gelişim',l?`Son tartı: ${esc(say(l.date,{day:'numeric',month:'long'}))}`:'Kilo, ölçü ve ağırlıkların')+SH+`<section>${l?`<div class="figs"><div><div class="num">${kgf(l.kg)}</div><p class="soft sm">kg, ${esc(short(l.date))}</p></div><div><div class="num">${diff==null?'–':sg(diff)}</div><p class="soft sm">kg, ilk kayda göre</p></div><div><div class="num">${cm?fmt(l.kg/(cm/100)**2):'–'}</div><p class="soft sm">${cm?'beden kitle indeksi, boy '+fmt(cm)+' cm':'boyunu girince beden kitle indeksi'}</p></div></div><svg class="chart" id="c1"></svg>${goal?`<p class="soft sm">Hedef ${kgf(goal)} kg, ${Math.abs(l.kg-goal)<.05?'ulaştın':'kalan '+kgf(Math.abs(l.kg-goal))+' kg'}</p>`:''}`:'<p class="soft">Kilonu her seferinde benzer koşulda, örneğin uyandıktan sonra tartarsan sayılar karşılaştırılabilir kalır.</p>'}</section>
+ return head('Gelişim',l?`Son tartı: ${esc(say(l.date,{day:'numeric',month:'long'}))}`:'Kilo, ölçü ve ağırlıkların')+SH+`${karneCard()}<section>${l?`<div class="figs"><div><div class="num">${kgf(l.kg)}</div><p class="soft sm">kg, ${esc(short(l.date))}</p></div><div><div class="num">${diff==null?'–':sg(diff)}</div><p class="soft sm">kg, ilk kayda göre</p></div><div><div class="num">${cm?fmt(l.kg/(cm/100)**2):'–'}</div><p class="soft sm">${cm?'beden kitle indeksi, boy '+fmt(cm)+' cm':'boyunu girince beden kitle indeksi'}</p></div></div><svg class="chart" id="c1"></svg>${goal?`<p class="soft sm">Hedef ${kgf(goal)} kg, ${Math.abs(l.kg-goal)<.05?'ulaştın':'kalan '+kgf(Math.abs(l.kg-goal))+' kg'}</p>`:''}`:'<p class="soft">Kilonu her seferinde benzer koşulda, örneğin uyandıktan sonra tartarsan sayılar karşılaştırılabilir kalır.</p>'}</section>
  <section><h2>Yeni ölçüm</h2><form data-f="olcum"><div class="two"><label>Tarih<input id="m-date" type="date" max="${today}" value="${f('m-date',today)}"></label><label>Kilo (kg)<input id="m-kg" inputmode="decimal" autocomplete="off" value="${f('m-kg')}"></label><label>Boy (cm)<input id="m-cm" inputmode="decimal" autocomplete="off" value="${f('m-cm',cm?fmt(cm):'')}"></label><label>Bel (cm), istersen<input id="m-bel" inputmode="decimal" autocomplete="off" value="${f('m-bel')}"></label></div>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button class="main wide" style="margin-top:14px">Ölçümü kaydet</button></form>
  <form data-f="goal" class="row" style="margin-top:18px;align-items:end"><label class="x">Hedef kilo (kg)<input id="g-kg" inputmode="decimal" autocomplete="off" value="${f('g-kg',goal?kgf(goal):'')}"></label><button>Hedefi kaydet</button></form></section>
  <section><h2>Ağırlık gelişimi</h2>${names.length?`<label>Hareket<select id="ex-sel">${names.map(([v,n])=>`<option value="${esc(v)}"${v===exSel?' selected':''}>${esc(n)}</option>`).join('')}</select></label><svg class="chart" id="c2" style="margin-top:14px"></svg><p class="soft sm">Her antrenmandaki en ağır set</p>`:'<p class="soft">İlk antrenmanını bitirince her hareketin gelişimi burada çizilir.</p>'}</section>
@@ -1767,7 +1806,7 @@ const kb=()=>document.body.classList.toggle('typing',!!document.activeElement?.m
 app.addEventListener('focusin',kb);app.addEventListener('focusout',e=>{if(e.target===sugT)setTimeout(()=>{if(document.activeElement!==sugT)sugOff()},300)});app.addEventListener('mousedown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 app.addEventListener('focusout',()=>setTimeout(kb,120));
 app.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!typing())render()},250));
-function show(v,push=true){view=VIEW[v]?v:'bugun';err='';pk=bld=so=null;closeAdd();closeCard();fday=null;kEdit=false;if(push&&location.hash.slice(1)!==view)history.replaceState(null,'','#'+view);render();scrollTo(0,0);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
+function show(v,push=true){view=VIEW[v]?v:'bugun';err='';pk=bld=so=kr=null;closeAdd();closeCard();fday=null;kEdit=false;if(push&&location.hash.slice(1)!==view)history.replaceState(null,'','#'+view);render();scrollTo(0,0);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!==view)show(v,false)});
 
 /* yedek: {gymfit:1, docs:{'/profile':{…}, '/lists/olcum/2027-01-01':{…}}} */
@@ -1851,6 +1890,8 @@ const ACT={
  async unanchor(b){const old=S.schedule;await putSch({anchors:sch().anchors.filter(x=>x!==b.dataset.k)},'Başlangıç silindi',()=>save('/schedule',old))},
  prep:b=>putSch({prep:!!b.dataset.p},'Gece bloğu güncellendi'),
  more(){more+=20;render()},
+ // yeni haftada henüz kayıt yoksa biten haftanın karnesi açılır
+ kro(){kr=!varMi(hafta())&&varMi(hafta(-1))?-1:0;render();scrollTo(0,0)},krno(){kr=null;render();scrollTo(0,0)},krn(b){kr=Math.min(0,kr+ +b.dataset.n);render()},
  preset(b){const p=PRE[b.dataset.k];ed={days:p?p.d.map(([n,...x])=>({id:uid(),name:n,ex:x.map(([name,sets,reps])=>({name,sets,reps}))})):[newDay('A günü')]};err='';render();scrollTo(0,0)},
  edit(){ed=clone(S.program);err='';render();scrollTo(0,0)},edno(){const o=ed,ayni=JSON.stringify(o.days)===JSON.stringify(days());ed=null;err='';render();if(!ayni)toast('Değişikliklerin kaydedilmedi',()=>{if(!ed){ed=o;show('antrenman')}})},
  eddel(b){const o=clone(ed);ed.days.splice(+b.dataset.d,1);render();toast('Gün silindi',()=>{ed=o;render()})},edadd(){ed.days.push(newDay('Yeni gün'));render()},
@@ -1962,7 +2003,7 @@ try{const e=JSON.parse(localStorage.getItem(edKey));if(e?.days?.length&&e.days.e
 show(location.hash.slice(1)||'bugun',false);connect();
 // yeni sürüm: uygulama öne her geldiğinde bakılır, yarım form yoksa kendiliğinden yenilenir
 let yeni=false;
-function renew(){if(!yeni||document.hidden||typing()||resting()||pk||bld||so||fa||ka||kEdit||Object.values(F).some(v=>v))return;yeni=false;flush().finally(()=>location.reload())}
+function renew(){if(!yeni||document.hidden||typing()||resting()||pk||bld||so||fa||ka||kr!=null||kEdit||Object.values(F).some(v=>v))return;yeni=false;flush().finally(()=>location.reload())}
 if('serviceWorker'in navigator){const sw=navigator.serviceWorker;let had=!!sw.controller,reg;
  sw.addEventListener('controllerchange',()=>{if(had){yeni=true;renew()}had=true});
  sw.register('sw.js').then(r=>reg=r).catch(()=>{});
