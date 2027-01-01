@@ -1,6 +1,6 @@
 // Uygulamayı internetsiz açar. Sayfa önce ağdan istenir, 2 saniyede gelmezse telefondaki kopya açılır.
 // HER YAYINDA SURUM'u artır: açık duran uygulama yeni sürümü bununla fark edip kendini yeniler.
-const SURUM = 'gymfit-29';
+const SURUM = 'gymfit-30';
 const F = ['barlow-latin-400', 'barlow-latin-ext-400', 'barlow-latin-500', 'barlow-latin-ext-500', 'barlow-latin-600', 'barlow-latin-ext-600',
   'jersey-25-latin-400', 'jersey-25-latin-ext-400'];
 const DOSYALAR = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', ...F.map(f => `fonts/${f}-normal.woff2`)];

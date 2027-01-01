@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>/* iPhone ana ekran uygulaması açılırken çalan müziği durdurmasın: her şeyden önce ayarlanmalı */try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PixelGym</title>
 <meta name="description" content="Vardiyaya uygun spor takibi: ölçümler, program, ağırlık kaydı ve kalori hesabı.">
@@ -309,7 +310,8 @@ const resting=()=>active()&&D.din;
 const restOf=e=>{const k=low(e.name),lo=range(e.goal?.split('×')[1],e.name)?.lo||10;return D.rest?.[k]||S.profile.rest?.[k]||(lo<=6?180:lo<=9?120:90)};
 function wake(on){if(!on){lock?.release().catch(()=>{});lock=null}else if(!lock&&!document.hidden)navigator.wakeLock?.request('screen').then(l=>{if(!resting()||Date.now()>=D.din.t)return l.release();lock=l;l.onrelease=()=>{if(lock===l)lock=null}}).catch(()=>{})}
 function unmute(){try{if(navigator.audioSession)navigator.audioSession.type='ambient';audio||=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}} // ses ancak dokunuşla açılır; ambient çalan müziği kesmez
-function ring(){try{[0,.22,.44].forEach((d,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}catch{}navigator.vibrate?.([200,100,200])}
+const sus=()=>{if(audio?.state==='running'&&!(resting()&&Date.now()<D.din.t))audio.suspend().catch(()=>{})}; // sayaç yokken ses kanalı açık kalmasın
+function ring(){setTimeout(sus,1000);try{[0,.22,.44].forEach((d,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}catch{}navigator.vibrate?.([200,100,200])}
 const nextSet=i=>{const all=D.ex.flatMap((e,a)=>e.sets.map((x,b)=>({e,x,a,b}))).filter(o=>!o.x.done),n=all.find(o=>o.a===+i)||all.find(o=>o.a>i)||all[0];return n&&(n.a===+i?`Sırada ${n.b+1}. set`:`Sırada ${n.e.name||'yeni hareket'}`)};
 function rest(i,j){
  const n=nextSet(i),e=D.ex[i],recent=[key(),key(new Date(Date.now()-4*36e5))].includes(D.date);
@@ -318,7 +320,7 @@ function rest(i,j){
 function restDraw(){
  let d=resting();if(d&&Date.now()-d.t>12e4){delete D.din;touch();d=null}
  $('din').hidden=!d;document.body.classList.toggle('din',!!d);
- if(!d){clearInterval(dinInt);dinInt=0;wake(false);return}
+ if(!d){clearInterval(dinInt);dinInt=0;wake(false);sus();return}
  if(!dinInt)dinInt=setInterval(restDraw,250);
  const ms=d.t-Date.now(),over=ms<=0;$('din').classList.toggle('bitti',over);
  const t=over?'Süre doldu':mmss(Math.ceil(ms/1000));if($('din-t').textContent!==t)$('din-t').textContent=t;if($('din-n').textContent!==d.n)$('din-n').textContent=d.n;

@@ -30,7 +30,7 @@ Hareket listesi `LIB` metnidir, diğer adlar elle yazılmış hareketleri tanım
 
 Düzenlenen program kaydedilene ya da vazgeçilene kadar `localStorage` içindeki `gymfit-program-taslak` anahtarında durur, uygulama kapansa da kaybolmaz.
 
-Dinlenme sayacı set işaretlenince başlar: 6 tekrara kadar 3 dakika, 9 tekrara kadar 2 dakika, üstünde 1,5 dakika. ±15 ile seçilen süre antrenman kaydedilince o hareket için `/profile` içindeki `rest` alanında saklanır. iPhone'da uygulama arka plandayken ses çalınamaz, bu yüzden dinlenirken ekran açık tutulur.
+Dinlenme sayacı set işaretlenince başlar: 6 tekrara kadar 3 dakika, 9 tekrara kadar 2 dakika, üstünde 1,5 dakika. ±15 ile seçilen süre antrenman kaydedilince o hareket için `/profile` içindeki `rest` alanında saklanır. iPhone'da uygulama arka plandayken ses çalınamaz, bu yüzden dinlenirken ekran açık tutulur. Telefonda çalan müzik durmasın diye ses türü (`navigator.audioSession`) sayfanın en başında `ambient` yapılır, ses kanalı yalnızca sayaç işlerken açık kalır. Bu türde iPhone sessizdeyken uyarı sesi duyulmaz.
 
 ## Kardiyo
 
