@@ -7,7 +7,7 @@ Kayıtlar yalnızca uygulamanın açıldığı cihazda (IndexedDB) durur, bu dep
 - `index.html`: uygulamanın tamamı
 - `sw.js`: internetsiz açılış
 - `manifest.webmanifest` ve simgeler: ana ekran görünümü
-- `fonts/`: Barlow yazı tipi (SIL Open Font License)
+- `fonts/`: Barlow ve Jersey 25 yazı tipleri (ikisi de SIL Open Font License)
 
 ## Yayın
 
@@ -67,6 +67,14 @@ Gramı `0` olan satırlar fast food ürünleridir. Değerler 100 gram için değ
 - `d`: Domino's ABD besin rehberindeki orta boy hamur, sos, peynir ve pepperoni değerlerinin toplamı
 
 Menüler, aynı ülkenin orta boy patatesi ve 400 ml kola ile toplandı.
+
+## Görünüm
+
+Bütün ekranlar piksel oyun tarzındadır. Renkler dosyanın başındaki değişkenlerden gelir ve o günkü vardiyaya göre değişir (`:root[data-sky=…]`). Paneller `section`, açık renkli görev paneli `.kr`, karakterin durduğu alan `.sahne` sınıfını kullanır. Başlıklar ve rakamlar Jersey 25, diğer yazılar Barlow'dur.
+
+- Seviye (`seviye`): antrenman ve kardiyo kayıtları sayılır. 1. seviyeyi geçmek 3, 2. seviyeyi geçmek 4 kayıt ister, her seviyede bir artar.
+- Rozetler (`rozet`) ve seviye ayrıca saklanmaz, her açılışta kayıtlardan hesaplanır. Bir kayıt silinirse geri gidebilir.
+- Antrenman ekranındaki karakter hareketi yapar. Hangi adın hangi hareketi oynattığı `harOf` içindedir.
 
 ## Piksel salon
 
