@@ -74,6 +74,7 @@ Bütün ekranlar piksel oyun tarzındadır. Renkler dosyanın başındaki deği�
 
 - Seviye (`seviye`): antrenman ve kardiyo kayıtları sayılır. 1. seviyeyi geçmek 3, 2. seviyeyi geçmek 4 kayıt ister, her seviyede bir artar.
 - Rozetler (`rozet`) ve seviye ayrıca saklanmaz, her açılışta kayıtlardan hesaplanır. Bir kayıt silinirse geri gidebilir.
+- Cinsiyet (`cins`) Bugün ya da Gelişim ekranından seçilir, `/profile` içinde `c` olarak durur. Karakter ve günlük kalori hesabı aynı seçimi kullanır.
 - Antrenman ekranındaki karakter hareketi yapar. Hangi adın hangi hareketi oynattığı `harOf` içindedir.
 
 ## Piksel salon

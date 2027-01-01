@@ -80,6 +80,7 @@ label{display:block;font-size:14px;color:var(--soft)}label input,label select,la
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .item{display:flex;gap:12px;align-items:center;padding-block:12px;border-top:2px solid var(--line)}.item>.x{flex:1}.item:first-of-type{border-top:0}
 /* günün görevi ve durum çubukları */
+.ksec{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.ksec button{display:grid;justify-items:center;gap:8px;padding:14px 8px 12px}.ksec b{font-size:17px}.ksec button[aria-pressed=true]{background:var(--y);color:#2b1a2c;--u:#ffe59a;--a:#c98f12}
 .gorev{display:flex;gap:10px;align-items:center;margin-bottom:14px}.gorev .x{flex:1}.gorev h2{font-size:46px;margin:2px 0 4px;line-height:.95;overflow-wrap:anywhere}.gorev canvas{flex:none}button.saat{background:none;box-shadow:none;min-height:36px;padding:0;margin:0;color:var(--soft);text-align:left}.saat span{border-bottom:2px dotted}
 .bar{display:flex;gap:12px;align-items:center}.bar+.bar{margin-top:14px}.bar .x{flex:1}.bar .x>div:first-child{display:flex;justify-content:space-between;gap:8px;line-height:1.3}.bar .x span{text-align:right}
 .meter{height:16px;background:var(--k1);box-shadow:0 0 0 2px var(--d);margin:7px 2px 2px;overflow:hidden}.meter i{display:block;height:100%;background:var(--m,var(--hot));box-shadow:inset 0 4px rgb(255 255 255/.34),inset 0 -4px rgb(0 0 0/.2);transition:width .25s steps(6)}.kr .meter{background:#8c6b4a}
@@ -1227,7 +1228,7 @@ function adder(){
  return`${top}<section><label>Ara<input id="q-ara" type="search" autocomplete="off" placeholder="${FOOD.length} yiyecek içinde ara" value="${f('q-ara')}"></label><button class="wide" style="margin-top:12px" data-a="man">Kendin yaz</button><div id="hits">${hits()}</div><p class="soft sm" style="margin-top:16px">Temel yiyeceklerin değerleri Kanada Sağlık Bakanlığı’nın besin tablosundan (Open Government Licence – Canada), ev yemekleri bu malzemelerle tariften hesaplandı. Fast food değerleri zincirlerin yayımladığı listelerden, hangi ülke olduğu ürünü açınca yazar. Yağ miktarı sonucu çok değiştirir.</p></section>`+END}
 function calc(){
  const k=S.profile.k||{},l=meas().filter(m=>m.kg).pop(),cm=lastH(),o=(v,t,c)=>`<option value="${v}"${String(v)===String(c)?' selected':''}>${t}</option>`,g=(id,d)=>F[id]??d;
- return`<section id="hesap"><h2>Günlük ihtiyacını hesapla</h2><form data-f="calc"><div class="two"><label>Cinsiyet<select id="k-sex">${o('','Seç',g('k-sex',k.sex||''))}${o('E','Erkek',g('k-sex',k.sex))}${o('K','Kadın',g('k-sex',k.sex))}</select></label><label>Doğum yılı<input id="k-by" inputmode="numeric" autocomplete="off" maxlength="4" value="${f('k-by',k.by||'')}"></label><label>Kilo (kg)<input id="k-kg" inputmode="decimal" autocomplete="off" value="${f('k-kg',l?kgf(l.kg):'')}"></label><label>Boy (cm)<input id="k-cm" inputmode="decimal" autocomplete="off" value="${f('k-cm',cm?fmt(cm):'')}"></label></div>
+ return`<section id="hesap"><h2>Günlük ihtiyacını hesapla</h2><form data-f="calc"><div class="two"><label>Cinsiyet<select id="k-sex">${o('','Seç',g('k-sex',k.sex||cins()))}${o('E','Erkek',g('k-sex',k.sex||cins()))}${o('K','Kadın',g('k-sex',k.sex||cins()))}</select></label><label>Doğum yılı<input id="k-by" inputmode="numeric" autocomplete="off" maxlength="4" value="${f('k-by',k.by||'')}"></label><label>Kilo (kg)<input id="k-kg" inputmode="decimal" autocomplete="off" value="${f('k-kg',l?kgf(l.kg):'')}"></label><label>Boy (cm)<input id="k-cm" inputmode="decimal" autocomplete="off" value="${f('k-cm',cm?fmt(cm):'')}"></label></div>
  <label style="margin-top:12px">Hareketin<select id="k-act">${o('','Seç',g('k-act',k.act||''))}${ACTV.map(([v,t])=>o(v,t,g('k-act',k.act))).join('')}</select></label><label style="margin-top:12px">Amacın<select id="k-tempo">${TEMPO.map(([v,t])=>o(v,t+(v?` (günde ${v>0?'+':'−'}${Math.abs(v)} kcal)`:''),g('k-tempo',k.tempo??0))).join('')}</select></label>
  <label style="margin-top:12px">Kendi kalori hedefin varsa yaz, yoksa boş bırak<input id="k-kcal" inputmode="numeric" autocomplete="off" value="${f('k-kcal',k.kcal||'')}"></label>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button class="main wide" style="margin-top:14px">Hesapla ve kaydet</button></form>${S.profile.k?'<button class="link wide" data-a="calcno">Vazgeç</button>':''}</section>`}
 /* ekranlar */
@@ -1358,8 +1359,8 @@ const HAR={
  esne(k,t,o){const e=sin(t*1.1)*1.5,q=max(-1,min(1,e));k.sal=q;beden(k,{h:[-q*1.4,15],n:[q*2,25.4],kd:[q*1.2,6.2],a:[q*3-7.6,36.5],b:[q*3+7.6,36.5],f:[-4.6,1.4],g:[4.6,1.4],kirp:o.kirp})}};
 // tek karakteri sayfaya çizer: <canvas data-s="hareket,ölçek,sol,alt,en,boy,kas">
 const KUTU={dur:[-13,-1,27,41],poz:[-15,-1,31,41],su:[-13,-1,27,41],esne:[-16,-1,33,42],curl:[-14,-1,29,41],press:[-22,-1,45,50],squat:[-23,-1,47,42],kaldir:[-22,-2,45,43],kos:[-12,-1,26,45],yuru:[-11,-1,24,42],ip:[-15,-1,31,48],bench:[-17,-1,38,32],sinav:[-17,-2,42,28],plank:[-17,-2,42,28],mekik:[-15,-1,34,24],barfiks:[-19,-1,39,58],acis:[-20,-1,41,41],indir:[-15,-1,31,58],yuz:[-7,25,15,16]};
-const fig=(h,z,kas='',cls='')=>{const b=KUTU[h]||KUTU.dur;return`<canvas data-s="${[h,z||min(7,floor(188/(b[3]-1)),floor(290/b[2])),...b,kas]}" class="${cls}" aria-hidden="true"></canvas>`};
-function figCiz(c){const[h,z,l,b,w,H,kas]=c.dataset.s.split(',').map((v,i)=>i&&v!==''?+v:v),k=sen(),t=az.matches?.7:performance.now()/1000,o={kirp:t%3.7<.16};if(kas!=='')k.kas=kas;spr.fill(0);
+const fig=(h,z,kas='',cls='',cn='')=>{const b=KUTU[h]||KUTU.dur;return`<canvas data-s="${[h,z||min(7,floor(188/(b[3]-1)),floor(290/b[2])),...b,kas,cn]}" class="${cls}" aria-hidden="true"></canvas>`};
+function figCiz(c){const[h,z,l,b,w,H,kas,cn]=c.dataset.s.split(',').map((v,i)=>i&&i<7&&v!==''?+v:v),k=sen(cn||cins()),t=az.matches?.7:performance.now()/1000,o={kirp:t%3.7<.16};if(kas!=='')k.kas=kas;spr.fill(0);
  if(h==='bench'){for(const s of[-7,11])kutu(s,0,2,6,KOYU[1]);kutu(-9,5,25,3,PLK[0][1]);kutu(-9,7,25,1,PLK[0][0])}
  HAR[h==='yuz'?'dur':h](k,t,o);if(h==='ip'){const c=cos(o.ip),s=sin(o.ip);for(let u=0;u<=1;u+=.012){const a=u*PI,X=round(-9.4*cos(a)*(1+.3*sin(a))),Y=round(15+o.z*.5-c*sin(a)*(c>0?17+o.z*.4:26));if(s<0||!spr[(GY-Y)*SW+OX+X])nk(X,Y,PLK[2][s<0?0:1])}}
  const f=(x,y)=>x<0||x>=SW||y<0||y>=SH?0:spr[y*SW+x];if(!c.g){c.width=w;c.height=H;c.style.width=w*z+'px';c.style.height=H*z+'px';c.g=c.getContext('2d');if(!c.g)return;c.r=c.g.createImageData(w,H)}const B=new Uint32Array(c.r.data.buffer);
@@ -1447,7 +1448,7 @@ function doldur(){const o=[...KISI.keys()].slice(1).sort(()=>random()-.5),A=['or
  kisiler=[0,...o.slice(0,kisiSay()-1)].map((n,i)=>{const k={...KISI[n],ist:A[i],kp:random()*4,rota:[]};return k});
  kisiler.forEach(k=>{hareket(k);[k.x,k.y]=yer(k.ist)});kisiler[0].bit=zaman+22;kedi={x:W*.3,y:YV-2,hal:'otur',bit:zaman+6,yon:1}}
 // kullanıcının karakteri: antrenman sayısı arttıkça kaslanır
-const sen=()=>{const n=S.antrenman.length,K=S.profile.k?.sex==='K';return{...KISI[0],kas:K?.05+.4*(1-Math.exp(-n/25)):.12+.88*(1-Math.exp(-n/20)),sac:K?'at':'kisa',k:K?1:0,kesim:K?'tank':'tee'}};
+const sen=(c=cins())=>{const n=S.antrenman.length,K=c==='K';return{...KISI[0],kas:K?.05+.4*(1-Math.exp(-n/25)):.12+.88*(1-Math.exp(-n/20)),sac:K?'at':'kisa',k:K?1:0,tayt:K?1:0,kesim:K?'tank':'tee'}};
 const benim=()=>Object.assign(kisiler[0],sen());
 
 const mesgul=a=>kisiler.find(k=>k.ist===a&&!k.rota.length&&!(k.poz>zaman));
@@ -1532,6 +1533,9 @@ const IC={ates:'..yy.... .yyyr... .yyrrr.. yyrrrry. yrroory. yrooory. .yroor.. .
  kupa:'kkkkkkkk kyyyyyyk kywyyydk .kyyydk. ..kydk.. ...kk... ..kddk.. .kkkkkk.',agir:'k......k kr....rk krrrrrrk krwrrrrk krrrrrrk kr....rk k......k ........',alev:'...oo... ..ooo... ..oyoo.. .ooyyoo. .oyyyyo. .oywwyo. ..owwo.. ...oo...',yildiz:'...yy... ...yy... yyywyyyy .ywyyyy. ..yyyy.. .yyyyyy. .yy..yy. yy....yy',madalya:'bb....rr .bb..rr. ..bbrr.. ..kkkk.. .kyyyyk. kyywyyyk kyyyyydk .kkkkkk.',
  ayak:'........ ..bb.... ..bbb... ..bbbb.. bbbbbbbb bwbwbbbb wwwwwwww ........',tabak:'..wwww.. .wssssw. wsggggsw wsgrrgsw wsggrgsw wsggggsw .wssssw. ..wwww..',hedef:'..rrrr.. .rwwwwr. rwrrrrwr rwrwwrwr rwrwwrwr rwrrrrwr .rwwwwr. ..rrrr..',ay:'..yyyy.. .yyy.... yyy..... yyy..... yyy..... yyyy...y .yyyyyy. ..yyyy..'};
 /* seviye: her seviye bir öncekinden bir antrenman fazla ister. Kaydedilmez, kayıtlardan hesaplanır */
+/* cinsiyet tektir: karakter de günlük kalori hesabı da bunu kullanır */
+const cins=()=>S.profile.c||S.profile.k?.sex||'';
+const karSec=()=>`<div class="ksec" role="group" aria-label="Cinsiyet">${[['K','Kadın'],['E','Erkek']].map(([c,t])=>`<button data-a="cins" data-c="${c}" aria-pressed="${cins()===c}">${salon.fig('poz',3,'','',c)}<b>${t}</b></button>`).join('')}</div>`;
 function seviye(){let n=S.antrenman.length+S.kardiyo.length,l=1;while(n>=l+2)n-=++l+1;return{l,n,g:l+2}}
 function hud(){const{l,n,g}=seviye();return`<div class="hud"><div class="in"><button data-a="go" data-v="gelisim" aria-label="Seviye ${l}, sonraki seviye için ${g} antrenmandan ${n} tanesi tamam">${salon.fig('yuz',3)}<div class="x"><div class="num"><span>Seviye ${l}</span><span>${n} / ${g} antrenman</span></div><div class="meter" style="--m:var(--y)"><i style="width:${n/g*100}%"></i></div></div></button></div></div>`}
 function rozet(){ // {n: ad, ok, i: simge, t: kilitliyken ne gerektiği}
@@ -1556,7 +1560,7 @@ function durum(kn,kt,l,ilk){ // enerji, protein ve kilo çubukları
  const g=S.profile.goal,b=(i,t,v,q,m)=>`<div class="bar">${pix(i,3)}<div class="x"><div><b>${t}</b><span>${v}</span></div>${q==null?'':`<div class="meter" style="--m:${m}"><i style="width:${Math.max(0,Math.min(100,q*100))}%"></i></div>`}</div></div>`;
  return`<section>${kn?b(IC.ates,'Kalori',`${kc(kt.kcal)} / ${kc(kn.kcal)} kcal`,kt.kcal/kn.kcal,'var(--hot)')+b(IC.but,'Protein',`${kc(kt.p)} / ${kn.p} g`,kt.p/kn.p,PAL.r):b(IC.ates,'Kalori','Günlük ihtiyacını hesapla')}${l?b(IC.tarti,'Kilo',g?`${kgf(l.kg)}, hedef ${kgf(g)} kg`:`${kgf(l.kg)} kg`,g?Math.abs(l.kg-g)<.05||(ilk.kg-g)*(l.kg-g)<0?1:ilk.kg===g?0:(ilk.kg-l.kg)/(ilk.kg-g):null,PAL.g):b(IC.tarti,'Kilo','İlk ölçümünü gir')}
  <div class="two" style="margin-top:18px"><button data-a="food1">${kn?'Yemek ekle':'Hesapla'}</button><button data-a="go" data-v="gelisim">Ölçüm gir</button></div></section>`}
-function donusum(){const n=S.antrenman.length,h=[10,25,50,100,200,365,500,1000].find(x=>x>n)||n+500,K=S.profile.k?.sex==='K',kas=n=>K?.05+.4*(1-Math.exp(-n/25)):.12+.88*(1-Math.exp(-n/20));
+function donusum(){const n=S.antrenman.length,h=[10,25,50,100,200,365,500,1000].find(x=>x>n)||n+500,K=cins()==='K',kas=n=>K?.05+.4*(1-Math.exp(-n/25)):.12+.88*(1-Math.exp(-n/20));
  return`<div class="gri">${salon.fig('dur',3,kas(0))}<span>İlk gün</span></div><div>${salon.fig('poz',4)}<b>${n?n+' antrenman':'Şimdi'}</b></div><div>${salon.fig('poz',3,kas(h),'sil')}<span>${h} antrenman</span></div>`}
 /* antrenman konsolu: sıradaki seti büyük gösterir. Değerler aşağıdaki listeyle aynı kayıttır */
 let konI=0,konT=-1e3;
@@ -1629,7 +1633,7 @@ const VIEW={
 bugun(){
  const n=nextDay(),s=sch(),m=meas().filter(x=>x.kg),l=m.at(-1),w=work()[0],kn=need(),kt=tot(foodDay());
  const wk=Array.from({length:7},(_,i)=>add(today,i));
- return hero()+SH+`${gorev(n,w)}${tips()}${wakeCard()}${durum(kn,kt,l,m[0])}
+ return hero()+SH+`${ready()&&!cins()?`<section class="kr"><h2>Karakterini seç</h2>${karSec()}<p class="soft sm" style="margin-top:12px">Gelişim ekranından istediğin zaman değiştirebilirsin.</p></section>`:''}${gorev(n,w)}${tips()}${wakeCard()}${durum(kn,kt,l,m[0])}
  ${sor()}${nextMeal()}${girili()&&vard()?`<section><h2>Önümüzdeki 7 gün</h2><div class="week">${wk.map(k=>`<div class="dow">${say(k,{weekday:'short'})}</div>`).join('')}${wk.map(k=>cell(k,s,'peek')).join('')}</div></section>`:''}${nag()}`+END},
 beslenme(){
  if(fa)return adder();
@@ -1656,7 +1660,7 @@ gelisim(){
  if(!names.some(n=>n[0]===exSel))exSel=names[0]?.[0]||'';
  const diff=l&&a!==l?l.kg-a.kg:null,sg=d=>(d>0?'+':d<0?'−':'')+kgf(Math.abs(d));
  return head('Gelişim',l?`Son tartı: ${esc(say(l.date,{day:'numeric',month:'long'}))}`:'Kilo, ölçü ve ağırlıkların')+`<div class="sahne uc">${donusum()}</div>`+SH+`<section>${l?`<div class="figs"><div><div class="num">${kgf(l.kg)}</div><p class="soft sm">kg, ${esc(short(l.date))}</p></div><div><div class="num">${diff==null?'–':sg(diff)}</div><p class="soft sm">kg, ilk kayda göre</p></div><div><div class="num">${cm?fmt(l.kg/(cm/100)**2):'–'}</div><p class="soft sm">${cm?'beden kitle indeksi, boy '+fmt(cm)+' cm':'boyunu girince beden kitle indeksi'}</p></div></div><svg class="chart" id="c1"></svg>${goal?`<p class="soft sm">Hedef ${kgf(goal)} kg, ${Math.abs(l.kg-goal)<.05?'ulaştın':'kalan '+kgf(Math.abs(l.kg-goal))+' kg'}</p>`:''}`:'<p class="soft">Kilonu her seferinde benzer koşulda, örneğin uyandıktan sonra tartarsan sayılar karşılaştırılabilir kalır.</p>'}</section>
- <section class="kr"><h2>Rozetler</h2><div class="roz">${rozet().map(x=>`<div${x.ok?'':' class="yok"'}>${pix(x.i,5)}<span>${x.n}${x.ok?'':`<br><small>${x.t}</small>`}</span></div>`).join('')}</div></section>
+ <section><h2>Karakterin</h2>${karSec()}</section><section class="kr"><h2>Rozetler</h2><div class="roz">${rozet().map(x=>`<div${x.ok?'':' class="yok"'}>${pix(x.i,5)}<span>${x.n}${x.ok?'':`<br><small>${x.t}</small>`}</span></div>`).join('')}</div></section>
  ${karneCard()}<section><h2>Yeni ölçüm</h2><form data-f="olcum"><div class="two"><label>Tarih<input id="m-date" type="date" max="${today}" value="${f('m-date',today)}"></label><label>Kilo (kg)<input id="m-kg" inputmode="decimal" autocomplete="off" value="${f('m-kg')}"></label><label>Boy (cm)<input id="m-cm" inputmode="decimal" autocomplete="off" value="${f('m-cm',cm?fmt(cm):'')}"></label><label>Bel (cm), istersen<input id="m-bel" inputmode="decimal" autocomplete="off" value="${f('m-bel')}"></label></div>${err?`<p class="err" role="alert">${esc(err)}</p>`:''}<button class="main wide" style="margin-top:14px">Ölçümü kaydet</button></form>
  <form data-f="goal" class="row" style="margin-top:18px;align-items:end"><label class="x">Hedef kilo (kg)<input id="g-kg" inputmode="decimal" autocomplete="off" value="${f('g-kg',goal?kgf(goal):'')}"></label><button>Hedefi kaydet</button></form></section>
  <section><h2>Ağırlık gelişimi</h2>${names.length?`<label>Hareket<select id="ex-sel">${names.map(([v,n])=>`<option value="${esc(v)}"${v===exSel?' selected':''}>${esc(n)}</option>`).join('')}</select></label><svg class="chart" id="c2" style="margin-top:14px"></svg><p class="soft sm">Her antrenmandaki en ağır set</p>`:'<p class="soft">İlk antrenmanını bitirince her hareketin gelişimi burada çizilir.</p>'}</section>
@@ -1875,7 +1879,7 @@ function clean(raw){ // yalnızca tanınan ve geçerli alanlar alınır
  const out={},st=(v,n=80)=>String(v??'').slice(0,n),nn=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b?v:null,tm=v=>/^\d\d:\d\d$/.test(v),id=v=>/^[\w-]{1,60}$/.test(v);let bad=0;
  for(const[k,d]of Object.entries(o.docs)){let v=null,to=k;
   try{
-   if(k==='/profile'){v={};if(nn(d.goal,30,300))v.goal=d.goal;if(isKey(d.backup))v.backup=d.backup;if(typeof d.v==='boolean')v.v=d.v;if(Array.isArray(d.no))v.no=d.no.filter(x=>NOT[x]||FOOD.some(y=>y.n===x));if(d.rest&&typeof d.rest==='object')v.rest=Object.fromEntries(Object.entries(d.rest).filter(([a,b])=>a&&a.length<=80&&nn(b,15,600)).slice(0,300));const q=d.k;if(q&&/^[EK]$/.test(q.sex)&&nn(q.by,1900,2100)&&ACTV.some(a=>a[0]===q.act)&&TEMPO.some(a=>a[0]===q.tempo)){v.k={sex:q.sex,by:q.by,act:q.act,tempo:q.tempo};if(nn(q.kcal,1000,7000))v.k.kcal=q.kcal}}
+   if(k==='/profile'){v={};if(nn(d.goal,30,300))v.goal=d.goal;if(isKey(d.backup))v.backup=d.backup;if(typeof d.v==='boolean')v.v=d.v;if(/^[EK]$/.test(d.c))v.c=d.c;if(Array.isArray(d.no))v.no=d.no.filter(x=>NOT[x]||FOOD.some(y=>y.n===x));if(d.rest&&typeof d.rest==='object')v.rest=Object.fromEntries(Object.entries(d.rest).filter(([a,b])=>a&&a.length<=80&&nn(b,15,600)).slice(0,300));const q=d.k;if(q&&/^[EK]$/.test(q.sex)&&nn(q.by,1900,2100)&&ACTV.some(a=>a[0]===q.act)&&TEMPO.some(a=>a[0]===q.tempo)){v.k={sex:q.sex,by:q.by,act:q.act,tempo:q.tempo};if(nn(q.kcal,1000,7000))v.k.kcal=q.kcal}}
    else if(k==='/schedule')v={anchors:d.anchors.filter(isKey),prep:!!d.prep,days:Object.fromEntries(Object.entries(d.days||{}).filter(([a,b])=>isKey(a)&&'SAGTH'.includes(b)&&b)),times:Object.fromEntries(Object.entries(d.times||{}).filter(([a,b])=>TYPE[a]&&tm(b))),...(d.meals?{meals:Object.fromEntries(Object.entries(d.meals).filter(([a])=>MEAL[a]||a==='P').map(([a,b])=>[a,Object.fromEntries(Object.entries(b).filter(([i,x])=>/^\d$/.test(i)&&tm(x)))]))}:{})};
    else if(k==='/program'){v={days:d.days.filter(x=>id(x.id)).map(x=>({id:x.id,name:st(x.name),ex:x.ex.map(e=>({name:st(e.name),sets:nn(e.sets,1,12)||3,reps:st(e.reps,12)}))}))};if(!v.days.length)v=null}
    else if(k.startsWith('/lists/olcum/')&&isKey(d.date)&&nn(d.kg,30,300)){v={date:d.date,kg:d.kg};if(nn(d.cm,120,230))v.cm=d.cm;if(nn(d.bel,40,200))v.bel=d.bel;to='/lists/olcum/'+d.date}
@@ -1940,6 +1944,7 @@ const ACT={
  fd(b){const c=foodDay(),k=add(fday||c,+b.dataset.n);fday=k>=c?null:k;render()},fday(b){fday=b.dataset.k===foodDay()?null:b.dataset.k;render();scrollTo(0,0)},
  calc(){kEdit=true;err='';render();$('hesap').scrollIntoView()},calcno(){kEdit=false;err='';for(const k in F)if(k[0]==='k')delete F[k];render()},
  go:b=>show(b.dataset.v),
+ async cins(b){const c=b.dataset.c,eski=S.profile;if(c===cins())return;delete F['k-sex'];await save('/profile',{...eski,c,...(eski.k?{k:{...eski.k,sex:c}}:{})},eski.k&&!eski.k.kcal?'Karakterin ve günlük kalori hedefin değişti':'Karakterin değişti',()=>save('/profile',eski))},
  async vard(b){const v=!!b.dataset.v,eski=S.profile,ilk=view==='bugun';if(await save('/profile',{...eski,v},v?'Vardiyalı çalışma açıldı':'Vardiya bilgileri gizlendi',()=>save('/profile',eski))&&v&&ilk&&!girili())show('takvim')},
  peek:b=>{sel=b.dataset.k;month=sel.slice(0,7);show('takvim')},
  mon(b){month=add(month+'-01',b.dataset.n>0?32:-1).slice(0,7);sel=null;render()},
@@ -2029,7 +2034,7 @@ app.addEventListener('submit',async e=>{e.preventDefault();
   err=!v('sex')?'Cinsiyetini seç, formül buna göre değişiyor.':!Number.isInteger(y)||age<0||age>100?'Doğum yılını dört haneli yaz, örneğin 1995.':age<18?'Bu hesap 18 yaş ve üstü için geçerli.':!(kg>=30&&kg<=300)?'Kiloyu 30 ile 300 arasında yaz.':!(cm>=120&&cm<=230)?'Boyu santimetre olarak yaz, örneğin 178.':!v('act')?'Hareketini seç.':v('kcal').trim()&&!(own>=1000&&own<=7000)?'Kendi hedefini 1000 ile 7000 kcal arasında yaz.':'';if(err)return render();
   const l=meas().filter(m=>m.kg).pop(),d=key(),old=S.olcum.find(x=>x.date===d);
   if((l?.kg!==kg||lastH()!==cm)&&!await save('/lists/olcum/'+d,{...old,date:d,kg,cm}))return;
-  if(await save('/profile',{...S.profile,k:{sex:v('sex'),by:y,act:+v('act'),tempo:+v('tempo'),...(own?{kcal:Math.round(own)}:{})}},'Günlük hedefin kaydedildi')){for(const k in F)if(k[0]==='k')delete F[k];kEdit=false;document.activeElement?.blur();render();scrollTo(0,0)}return}
+  if(await save('/profile',{...S.profile,c:v('sex'),k:{sex:v('sex'),by:y,act:+v('act'),tempo:+v('tempo'),...(own?{kcal:Math.round(own)}:{})}},'Günlük hedefin kaydedildi')){for(const k in F)if(k[0]==='k')delete F[k];kEdit=false;document.activeElement?.blur();render();scrollTo(0,0)}return}
  if(e.target.dataset.f==='goal'){const g=num($('g-kg').value);if($('g-kg').value.trim()&&!(g>=30&&g<=300))return toast('Hedef 30 ile 300 kg arasında olmalı.');if(await save('/profile',{...S.profile,goal:g},g?'Hedef kaydedildi':'Hedef kaldırıldı')){delete F['g-kg']}return}
  const d=F['m-date']||key(),kg=num($('m-kg').value),cm=num($('m-cm').value),bel=num($('m-bel').value);
  err=!isKey(d)||d>key()?'Bugün ya da geçmiş bir tarih seç.':!(kg>=30&&kg<=300)?'Kiloyu 30 ile 300 arasında yaz.':cm!=null&&!(cm>=120&&cm<=230)?'Boyu santimetre olarak yaz, örneğin 178.':bel!=null&&!(bel>=40&&bel<=200)?'Bel ölçüsünü santimetre olarak yaz.':'';
