@@ -1,4 +1,6 @@
-# Gymfit
+# PixelGym
+
+Eski adı Gymfit'ti. Kayıt alanı (`gymfit` veritabanı), `localStorage` anahtarları, yedek içindeki `gymfit` alanı ve `sw.js` sürüm öneki bilerek eski adla kaldı. Değişirse kayıtlar ve eski yedekler açılmaz.
 
 Vardiyalı çalışanlar için spor takip uygulaması. Kurulum ya da derleme gerekmez: dosyalar olduğu gibi yayınlanır.
 

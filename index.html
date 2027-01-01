@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gymfit</title>
+<title>PixelGym</title>
 <meta name="description" content="Vardiyaya uygun spor takibi: ölçümler, program, ağırlık kaydı ve kalori hesabı.">
 <meta name="theme-color" id="tema" content="#1a1229">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gymfit">
+<meta name="apple-mobile-web-app-title" content="PixelGym">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1892,7 +1892,7 @@ function clean(raw){ // yalnızca tanınan ve geçerli alanlar alınır
  return{docs:out,bad}}
 async function load(raw){
  if(!ready())return toast('Kayıtların henüz açılmadı, birazdan tekrar dene.');
- let c;try{c=clean(raw)}catch{return toast('Bu bir Gymfit yedeğine benzemiyor. Metnin tamamını kopyaladığından emin ol.')}
+ let c;try{c=clean(raw)}catch{return toast('Bu bir PixelGym yedeğine benzemiyor. Metnin tamamını kopyaladığından emin ol.')}
  const ks=Object.keys(c.docs);if(!ks.length)return toast('Yedekte yüklenecek kayıt bulunamadı.');
  const before=JSON.parse(dump()).docs,m=ks.filter(k=>k.includes('/olcum/')).length,w=ks.filter(k=>k.includes('/antrenman/')).length,y=ks.filter(k=>k.includes('/ogun/')).length,q=ks.filter(k=>k.includes('/kardiyo/')).length;
  try{await db.many(c.docs)}catch{return toast('Yüklenemedi, mevcut kayıtların değişmedi.')}
@@ -1916,7 +1916,7 @@ function entry(e){ // programdaki hareketten bugünkü setler
   sets:Array.from({length:e.sets},(_,i)=>{const p=l&&(l[i]||l.at(-1));return blank(p?.kg?kgf(p.kg):'',p?String(p.reps):q?String(q.lo):'')})}}
 const ACT={
  async backup(){if(!count()&&!S.program)return toast('Henüz yedeklenecek kayıt yok.');
-  const n='gymfit-yedek-'+key()+'.json',file=new File([dump()],n,{type:'application/json'});
+  const n='pixelgym-yedek-'+key()+'.json',file=new File([dump()],n,{type:'application/json'});
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')toast('Paylaşılamadı. “Metin olarak kopyala”yı dene.');return}}
   else{const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(file),download:n});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
   await marked();toast('Yedek hazırlandı')},
